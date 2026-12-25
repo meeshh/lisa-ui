@@ -14,7 +14,7 @@ The library knows no app that uses it: none is named in files, commits or pull r
 | `packages/datagrid`  | `@lisa/datagrid`  | Parts for lists of records: table, sorting, selection, pages, actions for several rows |
 | `packages/storybook` | `@lisa/storybook` | Private, never published: every package's stories together                             |
 
-Planned: `treegrid` and `chat` (see `roadmap/`). How a package is chosen: `.claude/rules/packages.md`.
+What is planned is in the [issues](https://github.com/meeshh/lisa-ui/issues). How a package is chosen: `.claude/rules/packages.md`.
 
 ## Commands
 
@@ -45,4 +45,4 @@ Trunk-based: PRs to `main`, squash-merged, titled as Conventional Commits.
 
 ## Skills
 
-Recipes in `.claude/skills/`: `add-component`, `add-package`, `release`, `verify`, `roadmap-dossier`. General ones: `claude`, `git-github`, `conventional-commits`, `branching`, `biome`, `code-health`, `github-actions`, `tailwind`. Follow the recipe when there is one, and correct these files when a change makes one wrong.
+Recipes in `.claude/skills/`: `add-component`, `add-package`, `release`, `verify`, `roadmap`. General ones: `claude`, `git-github`, `conventional-commits`, `branching`, `biome`, `code-health`, `github-actions`, `tailwind`. Follow the recipe when there is one, and correct these files when a change makes one wrong.

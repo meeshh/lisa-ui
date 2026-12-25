@@ -1,0 +1,419 @@
+"use client";
+import { cn } from "@lisa/ui/cn";
+import { ChevronDown } from "lucide-react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  clampWidth,
+  type PlacedColumn,
+  placeColumns,
+  type SheetColumn,
+  type SheetWidths,
+} from "./internal/columns.ts";
+import {
+  Columns,
+  RowContext,
+  type RowState,
+  useColumn,
+  useColumnCount,
+} from "./internal/context.ts";
+import { keepOneStop, onSheetKey } from "./internal/keys.ts";
+
+export type { SheetColumn, SheetWidths };
+
+const placeOf = ({ pinned, offset }: PlacedColumn): CSSProperties => {
+  if (!pinned) return {};
+  return pinned === "start" ? { insetInlineStart: offset } : { insetInlineEnd: offset };
+};
+/** The line beside what is pinned at the end, over whatever scrolls under it. */
+const EDGE = "shadow-[-1px_0_0_var(--line)] rtl:shadow-[1px_0_0_var(--line)]";
+const HEAD = "h-9 border-b border-line px-2.5 not-last:border-e";
+const headClass = ({ pinned, numeric }: PlacedColumn) =>
+  cn(HEAD, numeric && "text-end", pinned && "sticky z-20", pinned === "end" && EDGE);
+
+const LABELS = {
+  resize: "Shift and an arrow change the width, Enter gives back the usual one",
+  width: (column: string, width: number) => `${column}: ${width} pixels wide`,
+  usual: (column: string) => `${column}: the usual width`,
+};
+export type DataSheetLabels = typeof LABELS;
+
+interface ResizerProps {
+  column: PlacedColumn;
+  last: boolean;
+  onResize: (width: number | null) => void;
+}
+/** For the mouse and fingers; the keyboard changes it on the header itself. */
+const Resizer = ({ column, last, onResize }: ResizerProps) => {
+  const from = useRef<{ x: number; width: number; way: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const stop = () => {
+    from.current = null;
+    setBusy(false);
+  };
+  const start = (event: PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    const head = event.currentTarget.parentElement;
+    if (!head) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    from.current = {
+      x: event.clientX,
+      width: head.getBoundingClientRect().width,
+      way: getComputedStyle(head).direction === "rtl" ? -1 : 1,
+    };
+    setBusy(true);
+  };
+  return (
+    <span
+      aria-hidden
+      data-sheet-resizer={column.id}
+      onPointerDown={start}
+      onPointerMove={({ clientX }) => {
+        const at = from.current;
+        if (at) onResize(at.width + (clientX - at.x) * at.way);
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onDoubleClick={() => onResize(null)}
+      className={cn(
+        "absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none hover:bg-primary/40",
+        // Past the last one it would make the table scroll by a hair.
+        last && "end-0",
+        busy && "bg-primary/60",
+      )}
+    />
+  );
+};
+
+export interface DataSheetProps extends Omit<ComponentProps<"table">, "className"> {
+  /** What is in it. */
+  "aria-label": string;
+  columns: readonly SheetColumn[];
+  /** By column, those that somebody changed. */
+  widths?: SheetWidths;
+  /** Lets people change them. A column that is missing has its usual width. */
+  onWidthsChange?: ((widths: SheetWidths) => void) | undefined;
+  /** By column: what everything comes to. Stays in place under the header. */
+  totals?: Readonly<Record<string, ReactNode>>;
+  labels?: Partial<DataSheetLabels>;
+  /** Of what scrolls, such as how high it may get. */
+  className?: string;
+}
+/**
+ * Things made of parts, to work in. The app gives the rows that are open, one after the other; how
+ * deep each is tells its `level`.
+ */
+export const DataSheet = ({
+  columns,
+  widths = {},
+  onWidthsChange,
+  totals,
+  labels,
+  className,
+  children,
+  ...props
+}: DataSheetProps) => {
+  const words = { ...LABELS, ...labels };
+  const table = useRef<HTMLTableElement>(null);
+  const [said, setSaid] = useState("");
+  const placed = useMemo(() => placeColumns(columns, widths), [columns, widths]);
+  const byId = useMemo(() => new Map(placed.columns.map((one) => [one.id, one])), [placed]);
+  // Rows come and go with every change, and one of them always has to be there for Tab.
+  useLayoutEffect(() => {
+    if (table.current) keepOneStop(table.current);
+  });
+  const resize = (id: string, width: number | null) => {
+    const { [id]: _, ...others } = widths;
+    onWidthsChange?.(width === null ? others : { ...others, [id]: clampWidth(width) });
+  };
+  const resizeByKey = (id: string, by: number | null) => {
+    const column = byId.get(id);
+    const head = table.current?.querySelector(`[data-sheet-column="${CSS.escape(id)}"]`);
+    if (!column || !head || !onWidthsChange) return;
+    const width = by === null ? null : clampWidth(head.getBoundingClientRect().width + by);
+    resize(id, width);
+    setSaid(width === null ? words.usual(column.name) : words.width(column.name, width));
+  };
+  return (
+    <Columns value={byId}>
+      <div className="@container/sheet relative">
+        <div
+          className={cn("overflow-auto overscroll-x-contain", className)}
+          // What the keyboard reaches doesn't stay behind the pinned ones.
+          style={{ scrollPaddingInline: `${placed.start}px ${placed.end}px` }}
+        >
+          <table
+            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: with rows to open it is a treegrid
+            role="treegrid"
+            {...props}
+            ref={table}
+            onKeyDown={(event) => {
+              props.onKeyDown?.(event);
+              if (!event.defaultPrevented) onSheetKey(event, resizeByKey);
+            }}
+            onFocus={(event) => {
+              props.onFocus?.(event);
+              const row = (event.target as HTMLElement).closest<HTMLElement>("tr[data-sheet-row]");
+              if (row) keepOneStop(event.currentTarget, row);
+            }}
+            className="w-full table-fixed border-separate border-spacing-0 text-start"
+            style={{ minWidth: placed.total }}
+          >
+            <colgroup>
+              {placed.columns.map(({ id, main, sized, size }) => (
+                <col key={id} style={main && !sized ? {} : { width: size }} />
+              ))}
+            </colgroup>
+            <thead className="sticky top-0 z-10">
+              <tr>
+                {placed.columns.map((column, at) => {
+                  const resizable = Boolean(onWidthsChange) && !column.fixed;
+                  return (
+                    <th
+                      key={column.id}
+                      scope="col"
+                      {...(resizable
+                        ? {
+                            "data-sheet-column": column.id,
+                            tabIndex: -1,
+                            "aria-description": words.resize,
+                            "aria-keyshortcuts": "Shift+ArrowLeft Shift+ArrowRight Enter",
+                          }
+                        : {})}
+                      className={cn(
+                        headClass(column),
+                        "bg-raised text-start font-medium text-soft",
+                        column.numeric && "text-end",
+                        !column.pinned && "relative",
+                        "outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--raised))] focus-visible:text-ink focus-visible:inset-ring-1 focus-visible:inset-ring-primary",
+                      )}
+                      style={placeOf(column)}
+                    >
+                      <span className={column.hiddenName ? "sr-only" : "block truncate"}>
+                        {column.name}
+                      </span>
+                      {resizable ? (
+                        <Resizer
+                          column={column}
+                          last={at === placed.columns.length - 1}
+                          onResize={(width) => resize(column.id, width)}
+                        />
+                      ) : null}
+                    </th>
+                  );
+                })}
+              </tr>
+              {totals ? (
+                <tr>
+                  {placed.columns.map((column) => (
+                    <td
+                      key={column.id}
+                      className={cn(
+                        headClass(column),
+                        "truncate bg-surface font-semibold tabular-nums",
+                      )}
+                      style={placeOf(column)}
+                    >
+                      {totals[column.id]}
+                    </td>
+                  ))}
+                </tr>
+              ) : null}
+            </thead>
+            <tbody>{children}</tbody>
+          </table>
+        </div>
+        <span role="status" className="sr-only">
+          {said}
+        </span>
+      </div>
+    </Columns>
+  );
+};
+
+/** What belongs together has the same line at its start: a section by its depth, or a category. */
+export type SheetEdge = 1 | 2 | 3 | "green" | "orange" | "blue" | "pink";
+const EDGES: Record<SheetEdge, string> = {
+  1: "var(--primary)",
+  2: "color-mix(in oklch, var(--primary) 60%, var(--surface))",
+  3: "color-mix(in oklch, var(--primary) 32%, var(--surface))",
+  green: "var(--accent-green)",
+  orange: "var(--accent-orange)",
+  blue: "var(--accent-blue)",
+  pink: "var(--accent-pink)",
+};
+const edgeStyle = (edge: string) => ({ borderInlineStart: `3px solid ${edge}` });
+// Under the header that stays in place when the keyboard moves up.
+const ROW =
+  "scroll-mt-20 outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--surface))]";
+
+interface RowBase extends Omit<ComponentProps<"tr">, "onToggle"> {
+  /** How deep it is: 0 at the top. */
+  level?: number;
+  /** For a row with rows in it: whether they show. */
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  edge?: SheetEdge | undefined;
+  /** Enter on the row. Without it, a row with rows in it opens or closes. */
+  onEnter?: (() => void) | undefined;
+}
+const useRow = ({ level = 0, open, onOpenChange, edge, onEnter, onKeyDown }: RowBase) => {
+  const toggle = () => onOpenChange?.(!open);
+  const act = onEnter ?? (onOpenChange ? toggle : undefined);
+  return {
+    toggle,
+    line: edge ? EDGES[edge] : "transparent",
+    row: {
+      "data-sheet-row": "",
+      tabIndex: -1,
+      "aria-level": level + 1,
+      "aria-expanded": open,
+      onKeyDown: (event) => {
+        onKeyDown?.(event);
+        if (event.key !== "Enter" || event.target !== event.currentTarget || !act) return;
+        event.preventDefault();
+        act();
+      },
+    } satisfies ComponentProps<"tr"> & { "data-sheet-row": string },
+  };
+};
+
+export interface SheetRowProps extends RowBase {
+  /** Names what is in it, such as a section. */
+  heading?: boolean;
+  selected?: boolean;
+}
+export const SheetRow = ({ heading = false, selected = false, ...all }: SheetRowProps) => {
+  const { level = 0, open, onOpenChange: _, edge: __, onEnter: ___, className, ...props } = all;
+  const { row, toggle, line } = useRow(all);
+  const state: RowState = { level, heading, open, toggle, edge: line };
+  return (
+    <RowContext value={state}>
+      <tr
+        {...props}
+        {...row}
+        aria-selected={selected || undefined}
+        className={cn(
+          "group/row",
+          heading ? "bg-raised" : "bg-surface",
+          selected && "bg-[color-mix(in_oklch,var(--primary)_9%,var(--surface))]",
+          ROW,
+          className,
+        )}
+      />
+    </RowContext>
+  );
+};
+
+const Toggle = ({
+  label,
+  open,
+  onToggle,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+}) => (
+  <button
+    type="button"
+    // The row says whether it is open, and its own keys open it: no stop of its own for Tab.
+    tabIndex={-1}
+    data-sheet-toggle=""
+    aria-label={label}
+    onClick={onToggle}
+    className="grid size-7 shrink-0 place-items-center rounded-md text-soft hover:text-ink pointer-coarse:size-10"
+  >
+    <ChevronDown aria-hidden className={cn("size-4", !open && "-rotate-90 rtl:rotate-90")} />
+  </button>
+);
+
+export interface SheetCellProps extends ComponentProps<"td"> {
+  /** The `id` of its column. One that isn't shown now leaves the cell out. */
+  column: string;
+  /** Names the arrow in the main cell. */
+  toggleLabel?: string;
+}
+export const SheetCell = ({
+  column: id,
+  toggleLabel = "Show what is in it",
+  className,
+  style,
+  children,
+  ...props
+}: SheetCellProps) => {
+  const column = useColumn(id);
+  const row = use(RowContext);
+  const columns = use(Columns);
+  if (!column || !row) return null;
+  const first = columns?.keys().next().value === id;
+  const { main, numeric, pinned } = column;
+  return (
+    <td
+      {...props}
+      className={cn(
+        "relative overflow-hidden border-b border-line p-0 align-top not-last:border-e",
+        row.heading && !pinned && "border-e-transparent",
+        row.heading && main && "font-semibold",
+        numeric && "text-end tabular-nums",
+        pinned && "sticky z-1 bg-inherit",
+        pinned === "end" && EDGE,
+        className,
+      )}
+      style={{ ...placeOf(column), ...(first ? edgeStyle(row.edge) : {}), ...style }}
+    >
+      {main ? (
+        <span
+          className="flex min-w-0 items-start"
+          style={{ paddingInlineStart: 6 + row.level * 18 }}
+        >
+          {row.open === undefined ? null : (
+            <span className="flex h-9 items-center pointer-coarse:h-10">
+              <Toggle label={toggleLabel} open={row.open} onToggle={row.toggle} />
+            </span>
+          )}
+          <span className="block min-w-0 flex-1 px-2.5 py-2">{children}</span>
+        </span>
+      ) : (
+        <span className="block truncate px-2.5 py-2">{children}</span>
+      )}
+    </td>
+  );
+};
+
+export interface SheetGroupRowProps extends Omit<RowBase, "title" | "children"> {
+  title: ReactNode;
+  /** Its next step. */
+  actions?: ReactNode;
+  /** What it comes to, at the end. */
+  amount?: ReactNode;
+}
+/** A row over the whole width, such as a supplier with what comes from there. Stays in sight. */
+export const SheetGroupRow = ({ title, actions, amount, ...all }: SheetGroupRowProps) => {
+  const { level: _, open: __, onOpenChange: ___, edge: ____, onEnter: _____, ...props } = all;
+  const { className, ...rest } = props;
+  const { row, line } = useRow({ edge: 1, ...all });
+  const span = useColumnCount();
+  return (
+    <tr {...rest} {...row} className={cn("bg-raised", ROW, className)}>
+      <td colSpan={span} className="border-b border-line p-0" style={edgeStyle(line)}>
+        <div className="sticky start-0 flex w-[calc(100cqw-3px)] items-start gap-4 px-3 py-1.5">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="min-w-0 flex-1 basis-60 font-semibold">{title}</span>
+            {actions}
+          </span>
+          <span className="flex min-h-7 items-center font-semibold tabular-nums">{amount}</span>
+        </div>
+      </td>
+    </tr>
+  );
+};

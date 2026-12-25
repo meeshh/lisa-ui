@@ -13,6 +13,7 @@
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
     "@lisa/datagrid": "workspace:^",
+    "@lisa/datasheet": "workspace:^",
     "@lisa/theme": "workspace:^",
     "@lisa/ui": "workspace:^",
     "@lisa/utils": "workspace:^",

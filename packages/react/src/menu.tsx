@@ -8,21 +8,27 @@ export interface MenuProps {
   /** The button that opens it. */
   trigger: ReactElement;
   align?: "start" | "center" | "end";
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Where the keyboard goes once it closes, if not back to the button. */
+  returnTo?: () => HTMLElement | null | undefined;
   /** `MenuItem`s. */
   children: ReactNode;
 }
 /** What can be done with something, behind one button. */
-export const Menu = ({ trigger, align = "end", children }: MenuProps) => {
+export const Menu = ({ trigger, align = "end", returnTo, children, ...props }: MenuProps) => {
   const button = useRef<HTMLButtonElement>(null);
   return (
-    <BaseMenu.Root>
+    <BaseMenu.Root {...props}>
       <BaseMenu.Trigger ref={button} render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner align={align} sideOffset={4} collisionPadding={8} className="z-50">
           <BaseMenu.Popup
             // Behind a drawer that was opened from here the button is out of use, and the drawer has
             // the keyboard.
-            finalFocus={() => (button.current?.closest("[inert]") ? false : button.current)}
+            finalFocus={() =>
+              button.current?.closest("[inert]") ? false : (returnTo?.() ?? button.current)
+            }
             className={cn(POPUP, "min-w-48 p-1")}
           >
             {children}

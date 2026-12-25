@@ -1,7 +1,7 @@
 {
   "name": "@lisa-ui/datasheet",
   "version": "0.0.0",
-  "description": "A table to work in: rows in rows, pinned and resizable columns, and totals.",
+  "description": "A table to work in: rows in rows that can be moved, a cell for each kind of value, and the keys of a spreadsheet.",
   "license": "MIT",
   "repository": {
     "type": "git",

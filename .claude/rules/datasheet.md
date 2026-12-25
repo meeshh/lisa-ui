@@ -25,3 +25,14 @@ paths:
 - Enter opens a choice, and arrows change a date. Elsewhere Enter goes down and Shift Enter up, arrows go on from the edge of the text, Escape goes back to the row, and Enter or F2 into it. After the last row Enter is `onEnterAtEnd`.
 - `typed` columns take what is pasted, by their order. A locked cell keeps its place and is left out. The app gets every cell with its row and column in one call, so that it is one step to undo. Rows need a `rowId`.
 - `useUndo` remembers whole values. ⌘Z is the browser's while something was typed in the cell, and ours otherwise.
+
+## Moving
+
+- `rows.tsx` has what a move means, as pure functions on a list: `moveRows`, `stepMove`, `removeRows`, `selectRows`. What a row is in follows from its place and `level`. They give back the same list when nothing changes, so that there is no empty step to undo.
+- The sheet gets all `rows`, also hidden ones, and says `onMove`; the app changes its list. `canMove` is for what the app doesn't want, and then the nearest level that it does want counts.
+- **A row never leaves what it is in by accident.** Dragged straight down it keeps its level, and only sideways it goes in or out. Alt with up and down stays among its neighbours, Alt with an arrow to the side goes in or out.
+- **Options** (`choice`, `chosen`): exactly one is chosen, whatever was moved or deleted (`keepChoices`). What leaves is a plain row, and if it was the chosen one, the first that stayed takes over. What comes in is one more option and never takes over.
+- Whatever dragging does, the menu of the grip and the keys do too, and each move is said aloud with where the row is now. The keyboard stays on the row.
+- While dragging, the line shows where and how deep, and what it will be in is tinted. Both come from `landingOf`, which does the move on a copy: never work it out a second time.
+- A selected section takes along what is in it, and is no longer selected once something in it isn't.
+- Keys on a row are in `internal/row-tools.ts`; a new one also goes in `ROW_KEYS` of `keys.tsx`, for the hints and the list of all keys.

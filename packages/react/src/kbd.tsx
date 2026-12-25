@@ -10,6 +10,7 @@ import {
   CornerDownLeft,
   Delete,
   type LucideIcon,
+  Option,
 } from "lucide-react";
 import { cn } from "./cn.tsx";
 
@@ -23,10 +24,11 @@ const GLYPHS: Record<string, LucideIcon> = {
   "⌫": Delete,
   "⌘": Command,
   "⇧": ArrowBigUp,
+  "⌥": Option,
 };
 const Cap = ({ children }: { children: string }) => (
   <span className="inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded border border-field bg-surface px-1 text-[0.85em] leading-none">
-    {children.split(/([↑↓←→↵⌫⌘⇧])/).map((part) => {
+    {children.split(/([↑↓←→↵⌫⌘⇧⌥])/).map((part) => {
       const Glyph = GLYPHS[part];
       if (!Glyph) return part;
       return (
@@ -38,6 +40,15 @@ const Cap = ({ children }: { children: string }) => (
     })}
   </span>
 );
+
+/** What is held down for all of them, such as Alt with up and down, stands there once. */
+const together = (keys: readonly string[], mac?: boolean) => {
+  const held = keys.map((one) => one.slice(0, one.lastIndexOf("+") + 1));
+  const same = held.every((one) => one === held[0]);
+  return keys
+    .flatMap((one, at) => capsOf(same && at ? one.slice(held[0]?.length) : one, mac))
+    .join("");
+};
 
 export interface KbdProps {
   /** As in `@lisa-ui/utils/keys`: "mod+k", "g o". Several belong together, such as up and down. */
@@ -52,7 +63,7 @@ export const Kbd = ({ keys, mac, className }: KbdProps) => (
     {typeof keys === "string" ? (
       capsOf(keys, mac).map((cap) => <Cap key={cap}>{cap}</Cap>)
     ) : (
-      <Cap>{keys.flatMap((one) => capsOf(one, mac)).join("")}</Cap>
+      <Cap>{together(keys, mac)}</Cap>
     )}
   </kbd>
 );

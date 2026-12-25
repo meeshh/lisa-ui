@@ -32,15 +32,16 @@
   },
   "release": {
     "projects": ["packages/*", "!packages/storybook"],
-    "projectsRelationship": "fixed",
+    "projectsRelationship": "independent",
     "releaseTag": {
-      "pattern": "v{version}"
+      "pattern": "{projectName}@{version}"
     },
     "conventionalCommits": {
       "useCommitScope": false
     },
     "version": {
       "conventionalCommits": true,
+      "updateDependents": "never",
       "preserveLocalDependencyProtocols": true,
       "git": {
         "commit": false,

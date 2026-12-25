@@ -28,6 +28,7 @@ import {
   useColumn,
   useColumnCount,
 } from "./internal/context.ts";
+import { useHatch } from "./internal/hatch.ts";
 import { keepOneStop, onSheetKey } from "./internal/keys.ts";
 import { useMergedRefs } from "./internal/refs.ts";
 import { CELL, onChoiceKey, type PastedCell, placePasted } from "./internal/typing.ts";
@@ -156,6 +157,7 @@ export const DataSheet = ({
   useLayoutEffect(() => {
     if (table.current) keepOneStop(table.current);
   });
+  useHatch(table);
   const resize = (id: string, width: number | null) => {
     const { [id]: _, ...others } = widths;
     onWidthsChange?.(width === null ? others : { ...others, [id]: clampWidth(width) });

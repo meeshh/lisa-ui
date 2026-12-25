@@ -2,6 +2,7 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { CircleAlert } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { SheetCell } from "../datasheet.tsx";
+import { HATCH } from "./hatch.ts";
 
 /** As high as a line of text with the room around it, whatever is in the cell. */
 export const LINE = "h-[calc(1lh+4*var(--spacing))] pointer-coarse:h-10";
@@ -53,21 +54,24 @@ interface FrameProps {
   errorId?: string;
   /** The cell somebody is in, to say there what is wrong. */
   messageAt?: RefObject<Element | null> | undefined;
+  /** For a control that stays in the cell while it is locked, such as a box to tick. */
+  locked?: boolean;
   children: ReactNode;
 }
 /** A cell somebody can change: a click anywhere in it goes to its control. */
 export const CellFrame = (props: FrameProps) => {
-  const { column, toggleLabel, start, end, error, errorId, messageAt, children } = props;
+  const { column, toggleLabel, start, end, error, errorId, messageAt, locked, children } = props;
   return (
     <SheetCell
       column={column}
       flush
       data-invalid={error ? "" : undefined}
-      className={RING}
+      data-sheet-locked={locked ? "" : undefined}
+      className={locked ? HATCH : RING}
       {...(toggleLabel ? { toggleLabel } : {})}
     >
       {/* biome-ignore lint/a11y/noLabelWithoutControl: the control in it has a name of its own */}
-      <label className={`flex ${LINE} cursor-text items-center gap-2 px-2.5`}>
+      <label className={`flex ${LINE} ${locked ? "" : "cursor-text"} items-center gap-2 px-2.5`}>
         {start}
         {children}
         {end}
@@ -104,7 +108,8 @@ export const ReadCell = ({
     column={column}
     flush
     aria-readonly
-    className={quiet ? "text-soft" : ""}
+    data-sheet-locked={quiet ? "" : undefined}
+    className={quiet ? `text-soft ${HATCH}` : ""}
     {...(toggleLabel ? { toggleLabel } : {})}
   >
     <span className="flex items-start gap-2 px-2.5 py-2">

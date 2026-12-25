@@ -373,6 +373,79 @@ export const Ring: Story = {
   },
 };
 
+const LOCKED_COLUMNS: SheetColumn[] = [
+  { id: "name", name: "Name", width: 150, main: true, pinned: "start" },
+  { id: "unit", name: "Unit", width: 91 },
+  { id: "quantity", name: "Quantity", width: 87, numeric: true },
+  { id: "price", name: "Unit price", width: 113, numeric: true },
+  { id: "taxed", name: "Tax", width: 53, centered: true },
+];
+const LOCKED_NAMES = [
+  "Oak worktop",
+  "Steel sink with a drainer on the left",
+  "Mixer tap",
+  "Fitting",
+];
+/** The cells that can't change have lines, which go on from one to the next. */
+export const Locked: Story = {
+  render: () => (
+    <Panel flush className="max-w-[533px]">
+      <DataSheet aria-label="Ordered" columns={LOCKED_COLUMNS}>
+        {LOCKED_NAMES.map((name, at) => (
+          <SheetRow key={name} rowId={name} edge={1}>
+            <TextCell column="name" aria-label={`Name of ${name}`} value={name} locked={at < 3} />
+            <ChoiceCell
+              column="unit"
+              aria-label={`Unit of ${name}`}
+              options={UNITS}
+              value="piece"
+              onValueChange={() => undefined}
+              locked={at > 0 && at < 3}
+            />
+            <NumberCell
+              column="quantity"
+              aria-label={`Quantity of ${name}`}
+              value={at + 1}
+              onValueChange={() => undefined}
+              locked={at === 1}
+            />
+            <CurrencyCell
+              {...FIXED}
+              column="price"
+              aria-label={`Price of ${name}`}
+              value={140}
+              onValueChange={() => undefined}
+              locked={at < 3}
+            />
+            <CheckCell
+              column="taxed"
+              aria-label={`Tax on ${name}`}
+              checked={at !== 2}
+              onCheckedChange={() => undefined}
+              locked={at < 3}
+            />
+          </SheetRow>
+        ))}
+      </DataSheet>
+    </Panel>
+  ),
+  play: async ({ canvas }) => {
+    const sheet = canvas.getByRole("treegrid");
+    const cells = [...sheet.querySelectorAll<HTMLElement>("[data-sheet-locked]")];
+    await expect(cells).toHaveLength(12);
+    const from = sheet.getBoundingClientRect();
+    const size = parseFloat(sheet.style.getPropertyValue("--hatch"));
+    // Where the pattern begins is a whole number of times its size away, in every cell.
+    const off = (at: number) => Math.abs(at / size - Math.round(at / size)) * size;
+    for (const cell of cells) {
+      const box = cell.getBoundingClientRect();
+      const [x = "", y = ""] = getComputedStyle(cell).backgroundPosition.split(" ");
+      await expect(off(box.left - from.left + parseFloat(x))).toBeLessThan(1);
+      await expect(off(box.top - from.top + parseFloat(y))).toBeLessThan(1);
+    }
+  },
+};
+
 /** What the browser sends; false when it was taken care of. */
 const paste = (cell: HTMLElement, text: string) => {
   const clipboardData = new DataTransfer();

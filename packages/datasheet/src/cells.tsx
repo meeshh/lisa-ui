@@ -161,8 +161,13 @@ export const CheckCell = ({
   locked = false,
   ...props
 }: CheckCellProps) => (
-  <CellFrame column={column}>
-    <span className="flex flex-1 cursor-pointer items-center justify-center self-stretch">
+  <CellFrame column={column} locked={locked}>
+    <span
+      className={cn(
+        "flex flex-1 items-center justify-center self-stretch",
+        !locked && onCheckedChange && "cursor-pointer",
+      )}
+    >
       <input
         {...props}
         type="checkbox"

@@ -27,6 +27,8 @@ export interface Shortcut {
   always?: boolean;
   /** Another key for something that is already listed. */
   unlisted?: boolean;
+  /** What is on the page does it by itself: only for the list of keys. */
+  listedOnly?: boolean;
 }
 export type ListedShortcut = Pick<Shortcut, "keys" | "name" | "group">;
 
@@ -88,6 +90,7 @@ const createKeys = (pageGroup: string) => {
       };
     const starts = [...registered].filter(
       (one) =>
+        !one.listedOnly &&
         (!open || one.always) &&
         (!typing || one.typing) &&
         startsWith(one.keys, event) &&
@@ -208,7 +211,9 @@ const ARIA: Record<string, string> = {
 const ariaKeys = (keys: string) => {
   const [chord] = chordsOf(keys);
   if (!chord) return "";
-  const rest = [chord.shift && "Shift", ARIA[chord.key] ?? chord.key].filter(Boolean).join("+");
+  const rest = [chord.alt && "Alt", chord.shift && "Shift", ARIA[chord.key] ?? chord.key]
+    .filter(Boolean)
+    .join("+");
   return chord.mod ? `Meta+${rest} Control+${rest}` : rest;
 };
 /** One key for a button, which is listed by its own words: `<Button {...keyFor("n")}>`. */

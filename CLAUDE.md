@@ -12,7 +12,7 @@ The library knows no app that uses it: none is named in files, commits or pull r
 | `packages/utils`     | `@lisa-ui/utils`     | Pure functions, without React                                                          |
 | `packages/react`     | `@lisa-ui/react`     | Components on Base UI and cva                                                          |
 | `packages/datagrid`  | `@lisa-ui/datagrid`  | Parts for lists of records: table, sorting, selection, pages, actions for several rows |
-| `packages/datasheet` | `@lisa-ui/datasheet` | A table to work in: rows in rows, pinned and resizable columns, totals                 |
+| `packages/datasheet` | `@lisa-ui/datasheet` | A table to work in: rows in rows, pinned and resizable columns, totals, typing, undo   |
 | `packages/storybook` | `@lisa-ui/storybook` | Private, never published: every package's stories together                             |
 
 What is planned is in the [issues](https://github.com/meeshh/lisa-ui/issues). How a package is chosen: `.claude/rules/packages.md`.

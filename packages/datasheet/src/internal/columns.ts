@@ -8,10 +8,14 @@ export interface SheetColumn {
   main?: boolean;
   /** Numbers line up at the end. */
   numeric?: boolean;
+  /** For boxes to tick. */
+  centered?: boolean;
   /** Stays in place at this side while the rest scrolls. */
   pinned?: "start" | "end";
   /** Always as wide as it is. */
   fixed?: boolean;
+  /** People type in it. What is pasted fills these, one after the other. */
+  typed?: boolean;
   /** Its name is only heard, such as that of the actions. */
   hiddenName?: boolean;
 }

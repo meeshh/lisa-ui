@@ -13,6 +13,10 @@ export interface PanelProps extends Omit<ComponentProps<"section">, "title"> {
   /** For a form, whose `FieldGroup` runs to the edges. Text and buttons go in a `FillPart`. */
   fill?: boolean;
 }
+/** What runs to the edges can follow its corners, such as with a ring: at the top the first part, below the last. */
+const CORNERS =
+  "[&>:first-child]:[--corner-top:calc(var(--radius-xl)-1px)] [&>:last-child]:[--corner:calc(var(--radius-xl)-1px)]";
+
 /** One subject on the page. Never one in another. */
 export const Panel = ({
   title,
@@ -46,7 +50,13 @@ export const Panel = ({
       {fill ? (
         <Fill className="[--corner:calc(var(--radius-xl)-1px)]">{children}</Fill>
       ) : (
-        <div className={flush ? undefined : cn("p-5", title && "pt-2")}>{children}</div>
+        <div
+          className={
+            flush ? cn("[--corner-top:0px] [--corner:0px]", CORNERS) : cn("p-5", title && "pt-2")
+          }
+        >
+          {children}
+        </div>
       )}
     </section>
   );

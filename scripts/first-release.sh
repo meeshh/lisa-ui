@@ -25,7 +25,7 @@ on_npm() { [ "$(npm view "$1" version 2>/dev/null)" != "" ]; }
 [[ $rehearse == "" || $rehearse == --rehearse ]] || stop "I don't know $rehearse"
 [ -z "$(git status --porcelain)" ] || stop "There are changes that aren't committed."
 if [ -z "$rehearse" ]; then
-  git fetch -q origin main
+  git fetch -q --tags origin main
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || stop "Not what is on main: git checkout main && git pull"
   npm whoami >/dev/null 2>&1 || stop "Sign in to npm first: npm login"
 fi
@@ -33,19 +33,21 @@ fi
 # The packages say 0.0.0 in the repository, whatever happens here.
 trap 'git checkout -q -- packages' EXIT
 pnpm install --frozen-lockfile
-# The version is given, so it needs no tag to count from.
-pnpm nx release version "$version" --first-release
+missing=()
+for package in "${packages[@]}"; do
+  if on_npm "@lisa-ui/$package"; then echo "@lisa-ui/$package is on npm already."; else missing+=("$package"); fi
+done
+tagged() { [ -n "$(git tag --list "@lisa-ui/$1@*")" ]; }
+untagged=()
+for package in "${packages[@]}"; do tagged "$package" || untagged+=("@lisa-ui/$package"); done
+[ ${#untagged[@]} -gt 0 ] || stop "Every package has a version. The next ones: Release on GitHub."
+node scripts/release.mjs first "$version" "${untagged[@]}"
 pnpm build
 pnpm check:packages
 
-for package in "${packages[@]}"; do
-  name=@lisa-ui/$package
-  if on_npm "$name"; then
-    echo "$name is on npm already."
-  else
-    # Not through Nx, so that npm can ask for the second factor.
-    (cd "packages/$package" && pnpm publish --access public --no-git-checks ${rehearse:+--dry-run})
-  fi
+# Not through Nx, so that npm can ask for the second factor.
+for package in ${missing[@]+"${missing[@]}"}; do
+  (cd "packages/$package" && pnpm publish --access public --no-git-checks ${rehearse:+--dry-run})
 done
 [ -z "$rehearse" ] || { echo "Only a rehearsal: nothing was published."; exit 0; }
 
@@ -59,6 +61,5 @@ for package in "${packages[@]}"; do
   fi
 done
 
-gh release view "v$version" >/dev/null 2>&1 ||
-  gh release create "v$version" --target "$(git rev-parse HEAD)" --title "v$version" --generate-notes
-echo "Version $version is on npm. The next ones: GitHub, Actions, Release, Run workflow."
+node scripts/release.mjs tag
+echo "Version $version is on npm. The next ones: Ship in Lisa, or GitHub, Actions, Release, Run workflow."

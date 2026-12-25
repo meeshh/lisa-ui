@@ -38,7 +38,7 @@ What always holds is here; each area has a file in `.claude/rules/`.
 - **Direction-neutral**: `ms-`, `pe-`, `start-`, `border-e`, never left and right.
 - One file per component and one entry per file: `@lisa-ui/react/button`. No index that exports everything.
 - Every component has stories, and every story is a test that axe checks in light and dark. There are no other tests.
-- One version for all packages, which is in the git tags. Every `package.json` stays at `0.0.0`.
+- Each package has its own version, which is in the git tags. Every `package.json` stays at `0.0.0`.
 
 ## Branching
 

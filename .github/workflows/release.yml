@@ -1,13 +1,14 @@
 name: Release
 
-run-name: ${{ inputs.rehearse && 'Rehearse' || 'Release' }} ${{ inputs.version || 'what is new' }}
+run-name: ${{ inputs.rehearse && 'Rehearse' || 'Release' }} ${{ inputs.major && 'a major version' || 'what changed' }}
 
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: Empty to read it from the commits, or a version such as 1.0.0
-        type: string
+      major:
+        description: A major version of all packages, changed or not
+        type: boolean
+        default: false
       rehearse:
         description: Only show what would be published
         type: boolean
@@ -19,25 +20,63 @@ permissions:
 concurrency:
   group: release
 
+env:
+  MAJOR: ${{ inputs.major && 'true' || '' }}
+
 jobs:
-  checks:
+  # Quick, so that a run with nothing to publish is over in a moment.
+  plan:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      checked: ${{ steps.checked.outputs.checked }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The versions are in the tags, and what changed in the commits since.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: plan
+        run: node scripts/release.mjs plan ${MAJOR:+--major}
+      - name: Did CI pass for this commit already?
+        id: checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          echo "checked=$([ "$passed" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: plan
+    if: needs.plan.outputs.packages != '' && needs.plan.outputs.checked != 'true'
     uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: checks
+    needs: [plan, checks]
+    if: >-
+      !cancelled() && needs.plan.outputs.packages != ''
+      && (needs.checks.result == 'success' || needs.plan.outputs.checked == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: npm
     permissions:
-      contents: write # The tag and the release.
+      contents: write # The tags and the releases.
       id-token: write # npm's trusted publishing, without a token.
     env:
-      REHEARSE: ${{ inputs.rehearse }}
+      PACKAGES: ${{ needs.plan.outputs.packages }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # The version comes from the tags and the commits since.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -46,41 +85,19 @@ jobs:
       # Trusted publishing needs a recent npm.
       - run: npm install -g npm@11
       - run: pnpm install --frozen-lockfile
-      - name: Pick the version
-        id: pick
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          if [ -z "$VERSION" ]; then
-            pnpm nx release version
-          elif [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            pnpm nx release version "$VERSION"
-          else
-            echo "::error::A version looks like 1.0.0"
-            exit 1
-          fi
-          version=$(node -p "require('./packages/utils/package.json').version")
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ "$version" = 0.0.0 ]; then
-            echo "Nothing new to publish since the last version." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
-          fi
+      - name: Write the versions
+        run: node scripts/release.mjs plan ${MAJOR:+--major}
       - name: Build and check
-        if: steps.pick.outputs.version != '0.0.0'
-        run: pnpm build && pnpm check:packages
-      # Nx runs `pnpm publish` for each package, which also writes the real versions of the others.
-      # Those that are on npm already are left out, so a run that failed can be started again.
+        run: pnpm nx run-many -t build check-package --projects="$PACKAGES"
+      # Nx runs `pnpm publish` for each, which also writes the real versions of the others in it.
+      # One that is on npm already is left out, so a run that failed can be started again.
       - name: Publish
-        if: steps.pick.outputs.version != '0.0.0'
-        run: |
-          if [ "$REHEARSE" = true ]; then pnpm nx release publish --dry-run; else pnpm nx release publish; fi
+        run: pnpm nx release publish --projects="$PACKAGES" ${{ inputs.rehearse && '--dry-run' || '' }}
         env:
           NPM_CONFIG_PROVENANCE: "true"
-      # Last: with the tag, the commits up to here count as published.
-      - name: Tag it and write the notes
-        if: steps.pick.outputs.version != '0.0.0' && !inputs.rehearse
+      # Last: from the tags on, the commits up to here count as published.
+      - name: Tag them and write the notes
+        if: ${{ !inputs.rehearse }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.pick.outputs.version }}
-        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+        run: node scripts/release.mjs tag

@@ -1,4 +1,4 @@
-import { Button } from "@lisa/ui/button";
+import { Button } from "@lisa-ui/react/button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 import { BulkBar } from "./bars.tsx";

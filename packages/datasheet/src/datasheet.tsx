@@ -1,5 +1,5 @@
 "use client";
-import { cn } from "@lisa/ui/cn";
+import { cn } from "@lisa-ui/react/cn";
 import { ChevronDown } from "lucide-react";
 import {
   type ComponentProps,

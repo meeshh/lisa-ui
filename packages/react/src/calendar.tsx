@@ -1,6 +1,6 @@
 "use client";
 import { DayPicker, type DayPickerProps } from "@daypicker/react";
-import { fromIso, toIso } from "@lisa/utils/dates";
+import { fromIso, toIso } from "@lisa-ui/utils/dates";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const STEP =

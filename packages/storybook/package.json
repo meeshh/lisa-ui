@@ -1,5 +1,5 @@
 {
-  "name": "@lisa/storybook",
+  "name": "@lisa-ui/storybook",
   "version": "0.0.0",
   "private": true,
   "description": "Every package's stories in one Storybook. Never published.",
@@ -12,11 +12,11 @@
   },
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
-    "@lisa/datagrid": "workspace:^",
-    "@lisa/datasheet": "workspace:^",
-    "@lisa/theme": "workspace:^",
-    "@lisa/ui": "workspace:^",
-    "@lisa/utils": "workspace:^",
+    "@lisa-ui/datagrid": "workspace:^",
+    "@lisa-ui/datasheet": "workspace:^",
+    "@lisa-ui/theme": "workspace:^",
+    "@lisa-ui/react": "workspace:^",
+    "@lisa-ui/utils": "workspace:^",
     "@storybook/addon-a11y": "^11.1.0",
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/addon-vitest": "^11.1.0",

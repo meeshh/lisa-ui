@@ -1,7 +1,7 @@
 "use client";
-import { cn } from "@lisa/ui/cn";
-import { Kbd } from "@lisa/ui/kbd";
-import { type Shortcut, useShortcuts } from "@lisa/ui/shortcuts";
+import { cn } from "@lisa-ui/react/cn";
+import { Kbd } from "@lisa-ui/react/kbd";
+import { type Shortcut, useShortcuts } from "@lisa-ui/react/shortcuts";
 import {
   createContext,
   type ReactNode,

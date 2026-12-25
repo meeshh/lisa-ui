@@ -1,5 +1,5 @@
 "use client";
-import { capsOf } from "@lisa/utils/keys";
+import { capsOf } from "@lisa-ui/utils/keys";
 import {
   ArrowBigUp,
   ArrowDown,
@@ -40,7 +40,7 @@ const Cap = ({ children }: { children: string }) => (
 );
 
 export interface KbdProps {
-  /** As in `@lisa/utils/keys`: "mod+k", "g o". Several belong together, such as up and down. */
+  /** As in `@lisa-ui/utils/keys`: "mod+k", "g o". Several belong together, such as up and down. */
   keys: string | readonly string[];
   /** ⌘ instead of Ctrl. Goes by the device; give it where the page is drawn on a server. */
   mac?: boolean;

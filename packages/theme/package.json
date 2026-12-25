@@ -1,5 +1,5 @@
 {
-  "name": "@lisa/theme",
+  "name": "@lisa-ui/theme",
   "version": "0.0.0",
   "description": "Colours, type, shadows and motion for Tailwind CSS 4, in light and dark.",
   "license": "MIT",

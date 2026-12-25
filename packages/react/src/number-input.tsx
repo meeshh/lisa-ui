@@ -1,6 +1,6 @@
 "use client";
 import { Field } from "@base-ui/react/field";
-import { typedNumber, withCents } from "@lisa/utils/numbers";
+import { typedNumber, withCents } from "@lisa-ui/utils/numbers";
 import { type ComponentProps, useState } from "react";
 import { cn } from "./cn.tsx";
 import { useControl } from "./internal/frame.ts";

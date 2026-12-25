@@ -1,6 +1,6 @@
 "use client";
-import { cn } from "@lisa/ui/cn";
-import { IconButton } from "@lisa/ui/icon-button";
+import { cn } from "@lisa-ui/react/cn";
+import { IconButton } from "@lisa-ui/react/icon-button";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 

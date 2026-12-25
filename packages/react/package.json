@@ -1,12 +1,12 @@
 {
-  "name": "@lisa/ui",
+  "name": "@lisa-ui/react",
   "version": "0.0.0",
   "description": "Accessible React components on Base UI and Tailwind CSS 4.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/meeshh/lisa-ui.git",
-    "directory": "packages/ui"
+    "directory": "packages/react"
   },
   "type": "module",
   "sideEffects": [
@@ -16,7 +16,7 @@
     "./styles.css": "./styles.css",
     "./internal/*": null,
     "./*": {
-      "@lisa/source": "./src/*.tsx",
+      "@lisa-ui/source": "./src/*.tsx",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     },
@@ -44,7 +44,7 @@
     "check-package": "publint --strict"
   },
   "dependencies": {
-    "@lisa/utils": "workspace:^",
+    "@lisa-ui/utils": "workspace:^",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.3"
@@ -52,7 +52,7 @@
   "peerDependencies": {
     "@base-ui/react": "^1.10.0",
     "@daypicker/react": "^10.0.3",
-    "@lisa/theme": "workspace:^",
+    "@lisa-ui/theme": "workspace:^",
     "lucide-react": "^1.94.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -61,7 +61,7 @@
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
     "@daypicker/react": "^10.0.3",
-    "@lisa/theme": "workspace:^",
+    "@lisa-ui/theme": "workspace:^",
     "@storybook/react-vite": "^11.1.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

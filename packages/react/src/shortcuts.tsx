@@ -1,5 +1,5 @@
 "use client";
-import { chordsOf, type KeyPress, matches } from "@lisa/utils/keys";
+import { chordsOf, type KeyPress, matches } from "@lisa-ui/utils/keys";
 import {
   createContext,
   type ReactNode,
@@ -13,7 +13,7 @@ import { Dialog } from "./dialog.tsx";
 import { Kbd } from "./kbd.tsx";
 
 export interface Shortcut {
-  /** As in `@lisa/utils/keys`: "mod+enter", "g o", "?". */
+  /** As in `@lisa-ui/utils/keys`: "mod+enter", "g o", "?". */
   keys: string;
   name: string;
   /** Under which heading the sheet lists it. */

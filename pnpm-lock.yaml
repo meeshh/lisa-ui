@@ -35,14 +35,14 @@ importers:
 
   packages/datagrid:
     dependencies:
-      '@lisa/ui':
+      '@lisa-ui/react':
         specifier: workspace:^
-        version: link:../ui
+        version: link:../react
     devDependencies:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@lisa/theme':
+      '@lisa-ui/theme':
         specifier: workspace:^
         version: link:../theme
       '@storybook/react-vite':
@@ -75,14 +75,63 @@ importers:
 
   packages/datasheet:
     dependencies:
-      '@lisa/ui':
+      '@lisa-ui/react':
         specifier: workspace:^
-        version: link:../ui
+        version: link:../react
     devDependencies:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@lisa/theme':
+      '@lisa-ui/theme':
+        specifier: workspace:^
+        version: link:../theme
+      '@storybook/react-vite':
+        specifier: ^11.1.0
+        version: 11.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      lucide-react:
+        specifier: ^1.96.0
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      storybook:
+        specifier: ^11.1.0
+        version: 11.1.0(@types/react@19.3.4)(react@19.3.1)
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+
+  packages/react:
+    dependencies:
+      '@lisa-ui/utils':
+        specifier: workspace:^
+        version: link:../utils
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
+    devDependencies:
+      '@base-ui/react':
+        specifier: ^1.10.0
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@daypicker/react':
+        specifier: ^10.0.3
+        version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
+      '@lisa-ui/theme':
         specifier: workspace:^
         version: link:../theme
       '@storybook/react-vite':
@@ -115,19 +164,19 @@ importers:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@lisa/datagrid':
+      '@lisa-ui/datagrid':
         specifier: workspace:^
         version: link:../datagrid
-      '@lisa/datasheet':
+      '@lisa-ui/datasheet':
         specifier: workspace:^
         version: link:../datasheet
-      '@lisa/theme':
+      '@lisa-ui/react':
+        specifier: workspace:^
+        version: link:../react
+      '@lisa-ui/theme':
         specifier: workspace:^
         version: link:../theme
-      '@lisa/ui':
-        specifier: workspace:^
-        version: link:../ui
-      '@lisa/utils':
+      '@lisa-ui/utils':
         specifier: workspace:^
         version: link:../utils
       '@storybook/addon-a11y':
@@ -201,55 +250,6 @@ importers:
         version: 5.3.1
       tailwindcss:
         specifier: ^4.3.0
-        version: 4.3.5
-
-  packages/ui:
-    dependencies:
-      '@lisa/utils':
-        specifier: workspace:^
-        version: link:../utils
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      tailwind-merge:
-        specifier: ^3.7.3
-        version: 3.7.3
-    devDependencies:
-      '@base-ui/react':
-        specifier: ^1.10.0
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@daypicker/react':
-        specifier: ^10.0.3
-        version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
-      '@lisa/theme':
-        specifier: workspace:^
-        version: link:../theme
-      '@storybook/react-vite':
-        specifier: ^11.1.0
-        version: 11.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
-      '@types/react':
-        specifier: ^19.3.4
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.4)
-      lucide-react:
-        specifier: ^1.96.0
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-      storybook:
-        specifier: ^11.1.0
-        version: 11.1.0(@types/react@19.3.4)(react@19.3.1)
-      tailwindcss:
-        specifier: ^4.3.5
         version: 4.3.5
 
   packages/utils: {}

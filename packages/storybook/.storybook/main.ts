@@ -17,7 +17,7 @@ const config: StorybookConfig = {
     // The packages' sources, so that a change shows at once and nothing has to be built first.
     resolve: {
       ...vite.resolve,
-      conditions: ["@lisa/source", "module", "browser", "development|production"],
+      conditions: ["@lisa-ui/source", "module", "browser", "development|production"],
     },
   }),
 };

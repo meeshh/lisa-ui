@@ -44,6 +44,6 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @lisa/storybook exec playwright install --with-deps --only-shell chromium
+      - run: pnpm --filter @lisa-ui/storybook exec playwright install --with-deps --only-shell chromium
       - name: Test
         run: pnpm test

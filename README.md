@@ -2,29 +2,29 @@
 
 Accessible React components, a Tailwind CSS 4 theme and small utilities.
 
-| Package           | What it is                                                                      |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `@lisa/theme`     | Colours, type, shadows and motion, in light and dark. CSS only.                 |
-| `@lisa/ui`        | React components on [Base UI](https://base-ui.com).                             |
-| `@lisa/datagrid`  | Parts for lists of records. Bring your own table logic, such as TanStack Table. |
-| `@lisa/datasheet` | A table to work in: rows in rows, pinned and resizable columns, totals.         |
-| `@lisa/utils`     | Small pure functions.                                                           |
+| Package              | What it is                                                                      |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `@lisa-ui/theme`     | Colours, type, shadows and motion, in light and dark. CSS only.                 |
+| `@lisa-ui/react`     | React components on [Base UI](https://base-ui.com).                             |
+| `@lisa-ui/datagrid`  | Parts for lists of records. Bring your own table logic, such as TanStack Table. |
+| `@lisa-ui/datasheet` | A table to work in: rows in rows, pinned and resizable columns, totals.         |
+| `@lisa-ui/utils`     | Small pure functions.                                                           |
 
 Not published yet.
 
 ## Use
 
 ```sh
-pnpm add @lisa/ui @lisa/theme @base-ui/react lucide-react tailwindcss
+pnpm add @lisa-ui/react @lisa-ui/theme @base-ui/react lucide-react tailwindcss
 ```
 
 In the app's stylesheet, which its own Tailwind reads:
 
 ```css
 @import "tailwindcss";
-@import "@lisa/theme/fonts.css"; /* or bring your own */
-@import "@lisa/theme/theme.css";
-@import "@lisa/ui/styles.css";
+@import "@lisa-ui/theme/fonts.css"; /* or bring your own */
+@import "@lisa-ui/theme/theme.css";
+@import "@lisa-ui/react/styles.css";
 
 /* Your own colours, if you like. */
 :root {
@@ -35,7 +35,7 @@ In the app's stylesheet, which its own Tailwind reads:
 `dark` on `<html>` switches to dark. For another theme, import it as well and name it on `<html>`:
 
 ```css
-@import "@lisa/theme/themes/slate.css"; /* or graphite, hacker */
+@import "@lisa-ui/theme/themes/slate.css"; /* or graphite, hacker */
 ```
 
 ```html
@@ -43,9 +43,9 @@ In the app's stylesheet, which its own Tailwind reads:
 ```
 
 ```tsx
-import { Button } from "@lisa/ui/button";
-import { FormControl } from "@lisa/ui/form-control";
-import { TextInput } from "@lisa/ui/text-input";
+import { Button } from "@lisa-ui/react/button";
+import { FormControl } from "@lisa-ui/react/form-control";
+import { TextInput } from "@lisa-ui/react/text-input";
 
 <FormControl label="Name" helperText="As it is on the invoice.">
   <TextInput value={name} onChange={(event) => setName(event.target.value)} />
@@ -58,7 +58,7 @@ import { TextInput } from "@lisa/ui/text-input";
 
 ```sh
 pnpm install
-pnpm --filter @lisa/storybook exec playwright install --only-shell chromium # once, for the tests
+pnpm --filter @lisa-ui/storybook exec playwright install --only-shell chromium # once, for the tests
 pnpm dev   # Storybook on http://localhost:6006
 ```
 

@@ -1,5 +1,5 @@
 "use client";
-import { IconButton } from "@lisa/ui/icon-button";
+import { IconButton } from "@lisa-ui/react/icon-button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 

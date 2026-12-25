@@ -1,5 +1,5 @@
 {
-  "name": "@lisa/datasheet",
+  "name": "@lisa-ui/datasheet",
   "version": "0.0.0",
   "description": "A table to work in: rows in rows, pinned and resizable columns, and totals.",
   "license": "MIT",
@@ -15,7 +15,7 @@
   "exports": {
     "./styles.css": "./styles.css",
     "./*": {
-      "@lisa/source": "./src/*.tsx",
+      "@lisa-ui/source": "./src/*.tsx",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     },
@@ -42,11 +42,11 @@
     "check-package": "publint --strict"
   },
   "dependencies": {
-    "@lisa/ui": "workspace:^"
+    "@lisa-ui/react": "workspace:^"
   },
   "peerDependencies": {
     "@base-ui/react": "^1.10.0",
-    "@lisa/theme": "workspace:^",
+    "@lisa-ui/theme": "workspace:^",
     "lucide-react": "^1.94.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
-    "@lisa/theme": "workspace:^",
+    "@lisa-ui/theme": "workspace:^",
     "@storybook/react-vite": "^11.1.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

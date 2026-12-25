@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@lisa/theme/fonts.css";
-@import "@lisa/theme/theme.css";
-/* An app imports "@lisa/ui/styles.css" instead; here the sources are read, not what is built. */
+@import "@lisa-ui/theme/fonts.css";
+@import "@lisa-ui/theme/theme.css";
+/* An app imports "@lisa-ui/react/styles.css" instead; here the sources are read, not what is built. */
 @source "../../*/src/**/*.{ts,tsx}";

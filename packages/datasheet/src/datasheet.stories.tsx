@@ -1,6 +1,6 @@
-import { Button } from "@lisa/ui/button";
-import { IconButton } from "@lisa/ui/icon-button";
-import { Panel } from "@lisa/ui/panel";
+import { Button } from "@lisa-ui/react/button";
+import { IconButton } from "@lisa-ui/react/icon-button";
+import { Panel } from "@lisa-ui/react/panel";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";

@@ -1,4 +1,4 @@
-import { closeness } from "@lisa/utils/search";
+import { closeness } from "@lisa-ui/utils/search";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Plus, Users } from "lucide-react";
 import { useState } from "react";

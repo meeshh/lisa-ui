@@ -1,5 +1,5 @@
 {
-  "name": "@lisa/utils",
+  "name": "@lisa-ui/utils",
   "version": "0.0.0",
   "description": "Small pure functions: keyboard chords, search ranking, dates and numbers.",
   "license": "MIT",
@@ -12,7 +12,7 @@
   "sideEffects": false,
   "exports": {
     "./*": {
-      "@lisa/source": "./src/*.ts",
+      "@lisa-ui/source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     },

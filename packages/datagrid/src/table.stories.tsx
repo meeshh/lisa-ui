@@ -1,11 +1,11 @@
-import { Badge } from "@lisa/ui/badge";
-import { Button, ButtonLabel } from "@lisa/ui/button";
-import { EmptyState } from "@lisa/ui/empty-state";
-import { IconButton } from "@lisa/ui/icon-button";
-import { Menu, MenuItem } from "@lisa/ui/menu";
-import { Panel } from "@lisa/ui/panel";
-import { SearchInput } from "@lisa/ui/search-input";
-import { Shortcuts } from "@lisa/ui/shortcuts";
+import { Badge } from "@lisa-ui/react/badge";
+import { Button, ButtonLabel } from "@lisa-ui/react/button";
+import { EmptyState } from "@lisa-ui/react/empty-state";
+import { IconButton } from "@lisa-ui/react/icon-button";
+import { Menu, MenuItem } from "@lisa-ui/react/menu";
+import { Panel } from "@lisa-ui/react/panel";
+import { SearchInput } from "@lisa-ui/react/search-input";
+import { Shortcuts } from "@lisa-ui/react/shortcuts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   createColumnHelper,

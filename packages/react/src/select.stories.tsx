@@ -29,10 +29,14 @@ export const Playground: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(field).toHaveAttribute("aria-expanded", "true");
     const page = within(canvasElement.ownerDocument.body);
-    // The list takes the keyboard a moment after it opened.
+    // The list takes the keyboard a moment after it opened, and after it marks the chosen one.
     const chosen = await page.findByRole("option", { name: /Lebanon/ });
-    await waitFor(() => expect(chosen).toHaveAttribute("data-highlighted"));
-    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(chosen).toHaveFocus());
+    await userEvent.keyboard("{ArrowDown}");
+    // Enter takes the one the list has moved on to, a moment after the arrow.
+    const next = page.getByRole("option", { name: /Sweden/ });
+    await waitFor(() => expect(next).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
     await expect(field).toHaveTextContent("Sweden");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("se");
     await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());

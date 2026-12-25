@@ -33,7 +33,14 @@
   "release": {
     "projects": ["packages/*", "!packages/storybook"],
     "projectsRelationship": "fixed",
+    "releaseTag": {
+      "pattern": "v{version}"
+    },
+    "conventionalCommits": {
+      "useCommitScope": false
+    },
     "version": {
+      "conventionalCommits": true,
       "preserveLocalDependencyProtocols": true,
       "git": {
         "commit": false,

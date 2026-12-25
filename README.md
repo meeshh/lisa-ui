@@ -10,8 +10,6 @@ Accessible React components, a Tailwind CSS 4 theme and small utilities.
 | `@lisa-ui/datasheet` | A table to work in: rows in rows, cells to type in, pinned and resizable columns. |
 | `@lisa-ui/utils`     | Small pure functions.                                                             |
 
-Not published yet.
-
 ## Use
 
 ```sh

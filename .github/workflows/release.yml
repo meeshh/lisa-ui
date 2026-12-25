@@ -1,40 +1,86 @@
 name: Release
 
+run-name: ${{ inputs.rehearse && 'Rehearse' || 'Release' }} ${{ inputs.version || 'what is new' }}
+
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Empty to read it from the commits, or a version such as 1.0.0
+        type: string
+      rehearse:
+        description: Only show what would be published
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: release
 
 jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: npm
+    permissions:
+      contents: write # The tag and the release.
+      id-token: write # npm's trusted publishing, without a token.
+    env:
+      REHEARSE: ${{ inputs.rehearse }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The version comes from the tags and the commits since.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           registry-url: https://registry.npmjs.org
-      # Trusted publishing (OIDC) needs a recent npm.
-      - run: npm install -g npm@latest
+      # Trusted publishing needs a recent npm.
+      - run: npm install -g npm@11
       - run: pnpm install --frozen-lockfile
-      - name: The tag is the root's version
+      - name: Pick the version
+        id: pick
         env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: test "$TAG" = "v$(node -p "require('./package.json').version")"
-      - name: Give every package that version
-        run: pnpm nx release version "$(node -p "require('./package.json').version")"
-      - run: pnpm build
-      - run: pnpm check:packages
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$VERSION" ]; then
+            pnpm nx release version
+          elif [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            pnpm nx release version "$VERSION"
+          else
+            echo "::error::A version looks like 1.0.0"
+            exit 1
+          fi
+          version=$(node -p "require('./packages/utils/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = 0.0.0 ]; then
+            echo "Nothing new to publish since the last version." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build and check
+        if: steps.pick.outputs.version != '0.0.0'
+        run: pnpm build && pnpm check:packages
       # Nx runs `pnpm publish` for each package, which also writes the real versions of the others.
-      - run: pnpm nx release publish
+      # Those that are on npm already are left out, so a run that failed can be started again.
+      - name: Publish
+        if: steps.pick.outputs.version != '0.0.0'
+        run: |
+          if [ "$REHEARSE" = true ]; then pnpm nx release publish --dry-run; else pnpm nx release publish; fi
         env:
           NPM_CONFIG_PROVENANCE: "true"
+      # Last: with the tag, the commits up to here count as published.
+      - name: Tag it and write the notes
+        if: steps.pick.outputs.version != '0.0.0' && !inputs.rehearse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.pick.outputs.version }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

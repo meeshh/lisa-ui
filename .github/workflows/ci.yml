@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  # The release runs the same checks first.
+  workflow_call:
   push:
     branches: [main]
 
@@ -9,7 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Called by the release, it has the release's name.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

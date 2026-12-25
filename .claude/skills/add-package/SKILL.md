@@ -10,4 +10,4 @@ description: Add a publishable package to the monorepo, such as datagrid. Use wh
 3. `src/` with one file per part and its stories. Storybook, Nx, `verify` and the release find the package by themselves.
 4. Add it to the table in `CLAUDE.md` and in `README.md`.
 5. `pnpm install`, then the `verify` skill.
-6. **Tell the owner**: npm only trusts the release workflow with a package that exists, so its first version is published by hand (`release` skill).
+6. **Tell the owner**: npm only trusts the release workflow with a package that exists, so the owner publishes its first version with `scripts/first-release.sh`: add it to the list there (`release` skill). It needs a `README.md` as well.

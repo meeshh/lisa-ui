@@ -23,7 +23,7 @@ const RING = [
 
 /** A place of its own for an icon or a sign, which nothing else may take. */
 export const Slot = ({ children, id }: { children: ReactNode; id?: string | undefined }) => (
-  <span id={id} className="flex shrink-0 items-center text-soft [&_svg]:size-4">
+  <span id={id} className="flex shrink-0 items-center text-(--sign,var(--soft)) [&_svg]:size-4">
     {children}
   </span>
 );
@@ -66,6 +66,7 @@ export const CellFrame = (props: FrameProps) => {
       column={column}
       flush
       data-invalid={error ? "" : undefined}
+      aria-disabled={locked || undefined}
       data-sheet-locked={locked ? "" : undefined}
       className={locked ? HATCH : RING}
       {...(toggleLabel ? { toggleLabel } : {})}
@@ -108,8 +109,9 @@ export const ReadCell = ({
     column={column}
     flush
     aria-readonly
+    aria-disabled={quiet || undefined}
     data-sheet-locked={quiet ? "" : undefined}
-    className={quiet ? `text-soft ${HATCH}` : ""}
+    className={quiet ? HATCH : ""}
     {...(toggleLabel ? { toggleLabel } : {})}
   >
     <span className="flex items-start gap-2 px-2.5 py-2">

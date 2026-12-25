@@ -3,10 +3,10 @@ import { type RefObject, useEffect, useLayoutEffect } from "react";
 /**
  * The lines of a locked cell. All cells show parts of one pattern, so that a line goes on in the
  * next cell: `useHatch` says where in it each one is. Counted from the edge of the border, under
- * which the pattern goes on as well.
+ * which the pattern goes on as well. All that is in the cell is faint, its icons and signs too.
  */
 export const HATCH =
-  "bg-origin-border bg-size-[var(--hatch,8px)_var(--hatch,8px)] bg-position-[var(--hatch-x,0)_var(--hatch-y,0)] bg-[image:linear-gradient(135deg,var(--hatch-line)_12.5%,transparent_12.5%_50%,var(--hatch-line)_50%_62.5%,transparent_62.5%)] [--hatch-line:color-mix(in_oklch,var(--soft)_14%,transparent)]";
+  "text-[color-mix(in_oklch,var(--soft)_73%,transparent)] [--sign:currentColor] bg-origin-border bg-size-[var(--hatch,8px)_var(--hatch,8px)] bg-position-[var(--hatch-x,0)_var(--hatch-y,0)] bg-[image:linear-gradient(135deg,var(--hatch-line)_12.5%,transparent_12.5%_50%,var(--hatch-line)_50%_62.5%,transparent_62.5%)] [--hatch-line:color-mix(in_oklch,var(--soft)_14%,transparent)]";
 
 const SIZE = 8;
 const LOCKED = "td[data-sheet-locked]";

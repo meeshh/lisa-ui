@@ -45,7 +45,7 @@ interface Line {
   discount: number | null;
   due: string;
   taxed: boolean;
-  /** Its price follows a list. */
+  /** Follows a price list: nobody changes its unit, price or discount here. */
   listed?: boolean;
 }
 const line = (id: string, name: string, quantity: number, price: number): Line => ({
@@ -54,7 +54,8 @@ const line = (id: string, name: string, quantity: number, price: number): Line =
 const LINES: Line[] = [
   { ...line("kitchen", "Kitchen", 0, 0), heading: true },
   { ...line("top", "Oak worktop", 2, 1310), discount: 10 },
-  { ...line("sink", "Steel sink", 1, 140), listed: true },
+  { ...line("sink", "Steel sink", 1, 140), discount: 5, listed: true },
+  { ...line("drainer", "Drainer", 2, 35), discount: 5, listed: true },
   { ...line("tap", "Mixer tap", 1, 85.5) },
   { ...line("fit", "Fitting", 6, 48), unit: "hour", work: true, taxed: false },
 ];
@@ -92,6 +93,7 @@ const LineRow = ({ line, onChange, onRemove }: LineRowProps) => {
         column="unit"
         aria-label={`Unit of ${called}`}
         options={UNITS}
+        locked={line.listed ?? false}
         value={line.unit}
         onValueChange={(unit) => onChange({ unit })}
       />
@@ -119,6 +121,7 @@ const LineRow = ({ line, onChange, onRemove }: LineRowProps) => {
         aria-label={`Discount on ${called}`}
         min={0}
         max={100}
+        locked={line.listed ?? false}
         value={line.discount}
         onValueChange={(discount) => onChange({ discount })}
       />
@@ -241,7 +244,7 @@ export const FromCellToCell: Story = {
     await expect(cell("Quantity of Oak worktop")).toHaveValue("3");
     await userEvent.keyboard("{Shift>}{Enter}{/Shift}{ArrowRight}");
     await expect(cell("Price of Oak worktop")).toHaveFocus();
-    // Over the locked one.
+    // Over the locked ones.
     await userEvent.keyboard("{ArrowDown}");
     await expect(cell("Price of Mixer tap")).toHaveFocus();
     // On a choice they go on, too, and don't open it.
@@ -466,7 +469,7 @@ export const Pasting: Story = {
     await waitFor(() => expect(cell('Name of Ash "top"')).toHaveFocus());
     await expect(cell('Price of Ash "top"')).toHaveValue("1,200.00");
     await expect(cell('Discount on Ash "top"')).toHaveValue("5");
-    await expect(canvas.getByRole("status")).toHaveTextContent("7 cells pasted");
+    await expect(canvas.getByRole("status")).toHaveTextContent("6 cells pasted");
     // All of it is one step back, also from the cell it was pasted in.
     await userEvent.keyboard("{Control>}z{/Control}");
     await expect(cell("Price of Oak worktop")).toHaveValue("1,310.00");

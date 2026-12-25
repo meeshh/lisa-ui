@@ -260,7 +260,7 @@ export const DataSheet = ({
                         column.numeric && "text-end",
                         column.centered && "text-center",
                         !column.pinned && "relative",
-                        "outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--raised))] focus-visible:text-ink focus-visible:inset-ring-1 focus-visible:inset-ring-primary",
+                        "first:rounded-ss-(--corner-top,0px) last:rounded-se-(--corner-top,0px) outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--raised))] focus-visible:text-ink focus-visible:inset-ring-1 focus-visible:inset-ring-primary",
                       )}
                       style={placeOf(column)}
                     >
@@ -407,6 +407,21 @@ const Toggle = ({
   </button>
 );
 
+/**
+ * A pinned cell lies over the ring of the one after it, so its own line stands in for that side, and
+ * reaches over the line above to close the corner.
+ */
+const NEXT_TO_RING = [
+  "border-e-(--beside,var(--line)) before:pointer-events-none before:absolute before:-end-px before:-top-px before:bottom-0 before:w-px before:bg-(--beside,transparent)",
+  "has-[+[data-invalid]]:[--beside:var(--danger)] has-[+td_[data-sheet-cell]:focus]:[--beside:var(--primary)]! has-[+td_[data-popup-open]]:[--beside:var(--primary)]!",
+].join(" ");
+const pinnedClass = (pinned: PlacedColumn["pinned"]) =>
+  pinned &&
+  cn(
+    "sticky z-2 bg-inherit has-[[data-sheet-cell]:focus]:z-3",
+    pinned === "start" ? NEXT_TO_RING : EDGE,
+  );
+
 export interface SheetCellProps extends ComponentProps<"td"> {
   /** The `id` of its column. One that isn't shown now leaves the cell out. */
   column: string;
@@ -435,14 +450,12 @@ export const SheetCell = ({
       {...props}
       className={cn(
         "relative overflow-hidden border-b border-line p-0 align-top not-last:border-e",
-        // The one after it may have a ring, which goes over this line where this one is pinned.
-        "has-[+td_[data-sheet-cell]:focus]:border-e-primary!",
         row.heading && !pinned && "border-e-transparent",
         row.heading && main && "font-semibold",
         numeric && "text-end tabular-nums",
-        pinned && "sticky z-1 bg-inherit",
-        pinned === "end" && EDGE,
         className,
+        // After the ring of the cell, which would put it under its neighbours.
+        pinnedClass(pinned),
       )}
       style={{ ...placeOf(column), ...(first ? edgeStyle(row.edge) : {}), ...style }}
     >

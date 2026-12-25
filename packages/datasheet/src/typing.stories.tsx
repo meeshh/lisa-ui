@@ -351,6 +351,28 @@ export const OtherKinds: Story = {
   },
 };
 
+/** The ring goes round with the corner of the panel, and is as thick beside a pinned cell. */
+export const Ring: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const cell = cellIn(canvas);
+    const ringOf = (at: Element) => getComputedStyle(at.closest("td") as Element, "::after");
+    const name = cell("Name of Fitting");
+    name.focus();
+    await expect(parseFloat(ringOf(name).borderEndStartRadius)).toBeGreaterThan(5);
+    const unit = cell("Unit of Oak worktop", "combobox");
+    const beside = cell("Name of Oak worktop").closest("td") as Element;
+    unit.focus();
+    const colour = ringOf(unit).borderInlineStartColor;
+    await expect(getComputedStyle(beside).borderInlineEndColor).toBe(colour);
+    await userEvent.click(unit);
+    const list = await within(document.body).findByRole("listbox");
+    await expect(getComputedStyle(beside).borderInlineEndColor).toBe(colour);
+    await waitFor(() => expect(within(list).getByRole("option", { name: "piece" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(list).not.toBeVisible());
+  },
+};
+
 /** What the browser sends; false when it was taken care of. */
 const paste = (cell: HTMLElement, text: string) => {
   const clipboardData = new DataTransfer();

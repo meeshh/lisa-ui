@@ -1,0 +1,29 @@
+/* `dark:` follows the class on the page, not the computer, so that people can choose. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* How wide the part around something has to be: `@md:`, `@xl:`. Pages go by that, not by the window. */
+  --container-md: 28rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-3xl: 48rem;
+}
+
+@layer base {
+  /* Smaller text makes iPhones zoom into the field. */
+  @media (pointer: coarse) {
+    input,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

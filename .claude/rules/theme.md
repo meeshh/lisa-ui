@@ -1,0 +1,30 @@
+---
+paths:
+  - "packages/theme/**"
+  - "packages/*/styles.css"
+---
+
+# Theme
+
+CSS only, for the app's own Tailwind: imported after `tailwindcss`, in CSS and not from JavaScript.
+
+| Where | What |
+| --- | --- |
+| `base/` | What no theme changes, a file for each part: `colors` (the names, and what each is for), `spacing`, `type`, `corners`, `shadows`, `motion`, `elements`, `media` (the `dark:` variant, widths, fingers, less motion), `utilities` |
+| `palettes/` | Scales of greys, `--slate-100`, without a meaning |
+| `themes/` | One palette turned into tokens, `--canvas: var(--slate-100)` |
+| `theme.css` | The base with `teal`, the default |
+
+- Components use the tokens (`bg-surface`, `text-soft`), never a palette, a colour of Tailwind's or a hex value. They never ask which theme it is.
+- Something new goes into the file of its part in `base/`. Another part is another file, imported in `base.css`.
+- `accent-*` are categories without a meaning here. The app says that green is a product.
+- A new shadow name is added to `base/shadows.css` and to `cn.tsx`, or `cn` can't tell that two of them exclude each other.
+- A package with components has a `styles.css` with `@source "./dist"`. That is how the app's Tailwind finds its classes; without it they have no styles.
+
+## A new theme
+
+1. A palette, if none of them fits: `palettes/<name>.css`, from 50 to 950.
+2. `themes/<name>.css`, copied from `slate.css`: chosen with `data-theme="<name>"` on `<html>`, always with light and dark. Set **every** token in both, or a colour of another theme shows through.
+3. It is in Storybook's Theme menu by itself, and the tests run the stories tagged `themes` in it. As text a colour needs a contrast of 4.5 on `canvas`, `surface`, `raised` and its own tint, an accent 3.
+
+A theme is colours only: spacing, type and corners are the base's. An app can set those variables as well, after the import.

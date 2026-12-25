@@ -1,0 +1,52 @@
+/* Green on black, and on green paper in light. */
+@import "../palettes/phosphor.css";
+
+:root[data-theme="hacker"] {
+  color-scheme: light;
+  --frame: var(--phosphor-950);
+  --canvas: var(--phosphor-100);
+  --surface: var(--phosphor-50);
+  --raised: var(--phosphor-200);
+  --ink: var(--phosphor-700);
+  --soft: oklch(0.44 0.07 150);
+  --line: var(--phosphor-200);
+  --field: var(--phosphor-500);
+  --primary: oklch(0.42 0.12 148);
+  --secondary: oklch(0.43 0.08 215);
+  --tertiary: oklch(0.45 0.1 95);
+  --success: oklch(0.42 0.12 148);
+  --warning: oklch(0.45 0.11 65);
+  --danger: oklch(0.46 0.17 25);
+  --on-fill: var(--phosphor-50);
+  --accent-green: oklch(0.48 0.13 140);
+  --accent-orange: oklch(0.54 0.13 55);
+  --accent-blue: oklch(0.51 0.13 255);
+  --accent-pink: oklch(0.52 0.17 335);
+  --shade: rgb(5 30 12 / 0.16);
+}
+:root[data-theme="hacker"].dark,
+:root[data-theme="hacker"] .frame {
+  color-scheme: dark;
+  --canvas: #000000;
+  --surface: var(--phosphor-950);
+  --raised: var(--phosphor-800);
+  --ink: oklch(0.87 0.2 145);
+  --soft: oklch(0.72 0.14 145);
+  --line: var(--phosphor-700);
+  --field: var(--phosphor-500);
+  --primary: oklch(0.85 0.14 200);
+  --secondary: oklch(0.78 0.12 255);
+  --tertiary: oklch(0.9 0.17 100);
+  --success: oklch(0.82 0.2 145);
+  --warning: oklch(0.83 0.16 80);
+  --danger: oklch(0.74 0.17 25);
+  --on-fill: #000000;
+  --accent-green: oklch(0.88 0.2 125);
+  --accent-orange: oklch(0.82 0.15 70);
+  --accent-blue: oklch(0.75 0.14 255);
+  --accent-pink: oklch(0.78 0.2 335);
+  --shade: rgb(0 0 0 / 0.7);
+}
+:root[data-theme="hacker"].dark {
+  --frame: #000000;
+}

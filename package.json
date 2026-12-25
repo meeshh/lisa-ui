@@ -1,0 +1,32 @@
+{
+  "name": "lisa-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Accessible React components, a Tailwind theme and small utilities.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "nx run @lisa/storybook:dev",
+    "build": "nx run-many -t build",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "check:packages": "nx run-many -t check-package",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@nx/js": "24.2.1",
+    "lefthook": "^2.3.3",
+    "nx": "24.2.1",
+    "publint": "^0.3.25",
+    "typescript": "7.1.2"
+  }
+}

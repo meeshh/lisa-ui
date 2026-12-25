@@ -1,0 +1,8 @@
+@theme {
+  /* One step: every padding, gap and size counts in these. */
+  --spacing: 0.25rem;
+}
+:root {
+  /* The room at the sides of a field; wider where a form fills its panel. */
+  --cell: 0.75rem;
+}

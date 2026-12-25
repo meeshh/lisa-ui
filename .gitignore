@@ -1,0 +1,11 @@
+node_modules
+dist
+storybook-static
+coverage
+.nx
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.tgz

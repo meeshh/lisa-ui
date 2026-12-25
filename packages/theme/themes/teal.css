@@ -1,0 +1,53 @@
+/* Teal on cool greys. The default: it needs no `data-theme`. */
+@import "../palettes/mist.css";
+
+:root {
+  color-scheme: light;
+  --frame: #0d1b1e;
+  --canvas: var(--mist-25);
+  --surface: #ffffff;
+  --raised: var(--mist-100);
+  --ink: var(--mist-700);
+  --soft: var(--mist-600);
+  --line: var(--mist-200);
+  --field: var(--mist-400);
+  --primary: #00707a;
+  --secondary: #2c5f9e;
+  --tertiary: #806600;
+  --success: #2b6b24;
+  --warning: #9a3d00;
+  --danger: #b01e3e;
+  --on-fill: #ffffff;
+  --accent-green: #2c5400;
+  --accent-orange: #b85208;
+  --accent-blue: #2463c7;
+  --accent-pink: #a8246d;
+  --shade: rgb(13 32 36 / 0.16);
+}
+/* `.frame` is for a part that is dark in light as well, such as a menu around the page. */
+.dark,
+.frame {
+  color-scheme: dark;
+  --canvas: var(--mist-950);
+  --surface: var(--mist-900);
+  --raised: var(--mist-800);
+  --ink: var(--mist-50);
+  --soft: var(--mist-300);
+  --line: var(--mist-750);
+  --field: var(--mist-500);
+  --primary: #4cc9cf;
+  --secondary: #8fb8f0;
+  --tertiary: #efd77c;
+  --success: #74c96f;
+  --warning: #f29d52;
+  --danger: #f68695;
+  --on-fill: #06181a;
+  --accent-green: #b3d46a;
+  --accent-orange: #e67f3a;
+  --accent-blue: #6ea4f5;
+  --accent-pink: #ea7ab5;
+  --shade: rgb(0 0 0 / 0.5);
+}
+.dark {
+  --frame: #080f10;
+}

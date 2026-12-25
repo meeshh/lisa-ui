@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+onlyBuiltDependencies:
+  - lefthook
+  - nx
+ignoredBuiltDependencies:
+  - esbuild

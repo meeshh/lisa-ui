@@ -1,0 +1,46 @@
+{
+  "name": "@lisa/theme",
+  "version": "0.0.0",
+  "description": "Colours, type, shadows and motion for Tailwind CSS 4, in light and dark.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meeshh/lisa-ui.git",
+    "directory": "packages/theme"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./base.css": "./base.css",
+    "./base/*.css": "./base/*.css",
+    "./themes/*.css": "./themes/*.css",
+    "./palettes/*.css": "./palettes/*.css",
+    "./fonts.css": "./fonts.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "theme.css",
+    "base.css",
+    "fonts.css",
+    "base",
+    "palettes",
+    "themes"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.3.0"
+  },
+  "scripts": {
+    "check-package": "publint --strict"
+  }
+}

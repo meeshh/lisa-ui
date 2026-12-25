@@ -1,0 +1,52 @@
+/* Soft indigo on greys with blue in them. */
+@import "../palettes/slate.css";
+
+:root[data-theme="slate"] {
+  color-scheme: light;
+  --frame: var(--slate-950);
+  --canvas: var(--slate-100);
+  --surface: #ffffff;
+  --raised: var(--slate-200);
+  --ink: var(--slate-800);
+  --soft: var(--slate-600);
+  --line: var(--slate-200);
+  --field: color-mix(in oklch, var(--slate-500) 70%, var(--slate-400));
+  --primary: oklch(0.47 0.14 272);
+  --secondary: oklch(0.45 0.09 235);
+  --tertiary: oklch(0.46 0.09 90);
+  --success: oklch(0.44 0.11 155);
+  --warning: oklch(0.46 0.11 60);
+  --danger: oklch(0.47 0.15 22);
+  --on-fill: #ffffff;
+  --accent-green: oklch(0.5 0.11 135);
+  --accent-orange: oklch(0.55 0.13 50);
+  --accent-blue: oklch(0.53 0.13 255);
+  --accent-pink: oklch(0.53 0.14 335);
+  --shade: rgb(15 23 42 / 0.16);
+}
+:root[data-theme="slate"].dark,
+:root[data-theme="slate"] .frame {
+  color-scheme: dark;
+  --canvas: var(--slate-950);
+  --surface: var(--slate-900);
+  --raised: var(--slate-800);
+  --ink: var(--slate-50);
+  --soft: var(--slate-400);
+  --line: var(--slate-800);
+  --field: var(--slate-500);
+  --primary: oklch(0.75 0.12 272);
+  --secondary: oklch(0.77 0.08 235);
+  --tertiary: oklch(0.84 0.11 92);
+  --success: oklch(0.76 0.12 155);
+  --warning: oklch(0.78 0.12 65);
+  --danger: oklch(0.75 0.13 20);
+  --on-fill: var(--slate-950);
+  --accent-green: oklch(0.8 0.12 128);
+  --accent-orange: oklch(0.75 0.12 50);
+  --accent-blue: oklch(0.74 0.11 255);
+  --accent-pink: oklch(0.75 0.13 335);
+  --shade: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="slate"].dark {
+  --frame: color-mix(in oklch, var(--slate-950) 55%, var(--slate-900));
+}

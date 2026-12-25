@@ -1,0 +1,4 @@
+{
+  "devServer": { "script": "dev", "port": 6006 },
+  "links": [{ "label": "Storybook", "icon": "docs", "path": "/" }]
+}

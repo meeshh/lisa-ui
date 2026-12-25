@@ -1,0 +1,39 @@
+{
+  "name": "@lisa/utils",
+  "version": "0.0.0",
+  "description": "Small pure functions: keyboard chords, search ranking, dates and numbers.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meeshh/lisa-ui.git",
+    "directory": "packages/utils"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": {
+      "@lisa/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./*": {
+        "types": "./dist/*.d.ts",
+        "default": "./dist/*.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "check-package": "publint --strict"
+  }
+}

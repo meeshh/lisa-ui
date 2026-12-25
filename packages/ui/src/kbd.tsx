@@ -1,0 +1,58 @@
+"use client";
+import { capsOf } from "@lisa/utils/keys";
+import {
+  ArrowBigUp,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Command,
+  CornerDownLeft,
+  Delete,
+  type LucideIcon,
+} from "lucide-react";
+import { cn } from "./cn.tsx";
+
+/** Drawn, because fonts place these characters off the middle. */
+const GLYPHS: Record<string, LucideIcon> = {
+  "↑": ArrowUp,
+  "↓": ArrowDown,
+  "←": ArrowLeft,
+  "→": ArrowRight,
+  "↵": CornerDownLeft,
+  "⌫": Delete,
+  "⌘": Command,
+  "⇧": ArrowBigUp,
+};
+const Cap = ({ children }: { children: string }) => (
+  <span className="inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded border border-field bg-surface px-1 text-[0.85em] leading-none">
+    {children.split(/([↑↓←→↵⌫⌘⇧])/).map((part) => {
+      const Glyph = GLYPHS[part];
+      if (!Glyph) return part;
+      return (
+        <span key={part} className="contents">
+          <Glyph aria-hidden className="size-3" />
+          <span className="sr-only">{part}</span>
+        </span>
+      );
+    })}
+  </span>
+);
+
+export interface KbdProps {
+  /** As in `@lisa/utils/keys`: "mod+k", "g o". Several belong together, such as up and down. */
+  keys: string | readonly string[];
+  /** ⌘ instead of Ctrl. Goes by the device; give it where the page is drawn on a server. */
+  mac?: boolean;
+  className?: string;
+}
+/** A shortcut as key caps; keys that belong together share one. */
+export const Kbd = ({ keys, mac, className }: KbdProps) => (
+  <kbd className={cn("inline-flex shrink-0 gap-1 font-sans text-soft", className)}>
+    {typeof keys === "string" ? (
+      capsOf(keys, mac).map((cap) => <Cap key={cap}>{cap}</Cap>)
+    ) : (
+      <Cap>{keys.flatMap((one) => capsOf(one, mac)).join("")}</Cap>
+    )}
+  </kbd>
+);

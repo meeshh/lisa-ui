@@ -1,0 +1,78 @@
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  /* On its line where there is one: beside it there would be two. */
+  .border:focus-visible {
+    outline-offset: -1px;
+  }
+  button:not(:disabled),
+  [role="menuitem"] {
+    cursor: pointer;
+  }
+  /* Drawn here, because the browser's own have a line as dark as text. */
+  :is([type="checkbox"], [type="radio"]) {
+    display: grid;
+    flex-shrink: 0;
+    place-content: center;
+    appearance: none;
+    border: 1px solid color-mix(in oklch, var(--soft) 80%, var(--surface));
+    border-radius: 4px;
+    background: var(--surface);
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+    &::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--on-fill);
+      clip-path: polygon(14% 47%, 0 62%, 38% 96%, 100% 20%, 85% 7%, 37% 67%);
+      visibility: hidden;
+    }
+    &:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+    &:is(:checked, [type="checkbox"]:indeterminate) {
+      border-color: var(--primary);
+      background: var(--primary);
+      &::before {
+        visibility: visible;
+      }
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
+  }
+  [type="checkbox"]:indeterminate::before {
+    clip-path: inset(4px 0);
+  }
+  [type="radio"] {
+    border-radius: 999px;
+    &::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      clip-path: none;
+    }
+  }
+  /* Date fields bring their own button and calendar. */
+  input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button {
+    appearance: none;
+  }
+}

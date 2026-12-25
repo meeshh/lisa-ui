@@ -1,0 +1,9 @@
+@theme {
+  /* What floats: a popup at a field, a bar over the page, a panel, a question, the palette. */
+  --shadow-popup: 0 8px 24px var(--shade);
+  --shadow-bar: 0 4px 16px -4px var(--shade);
+  --shadow-panel: 0 12px 32px var(--shade);
+  --shadow-drawer: 0 0 48px var(--shade);
+  --shadow-dialog: 0 16px 48px var(--shade);
+  --shadow-palette: 0 24px 64px var(--shade);
+}

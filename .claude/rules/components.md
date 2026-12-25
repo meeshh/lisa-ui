@@ -1,0 +1,42 @@
+---
+paths:
+  - "packages/*/src/**/*.tsx"
+---
+
+# Components
+
+- **Base UI** has the behaviour of everything that opens, is chosen or is typed in. Don't write by hand what it has. It says how something is with `data-*` attributes: style those.
+- **Variants** come from `variants` in `internal/variants.ts` (cva), never from `class-variance-authority` directly. Class names are written out in full: Tailwind can't read one that is put together.
+- **`cn`** joins classes, and the `className` of the caller comes last, so it wins.
+- Props go on to the element, and so does `ref`. No `forwardRef`: React 19 passes it as a prop.
+- `render` puts another element in place, such as the link of a router. Never a prop like `href` that chooses the element.
+- Values are controlled: `value` with `onValueChange`, `open` with `onOpenChange`.
+- `"use client"` on the first line of a file with state, context or events.
+- A narrow container is `@xl:` and the like, not the window: a component doesn't know where it stands. Write narrow first.
+
+## Forms
+
+- `FormControl` has the label, the helper text and the error, and ties them to the one control in it. A control never has a `label`, `error` or `hint` of its own.
+- A control in a `FormControl` has no frame (`useControl`), and alone it has one and needs an `aria-label`.
+- `labelPlacement="auto"` is the usual look: text says what it is with its placeholder, and the label of numbers and choices stands before the value. A control of text says so with `data-text`.
+- `FieldGroup` puts fields in one frame with lines between them; `Fill` lets them run to the edges of a panel.
+- A focus ring lies on the lines around a control, never beside them.
+
+## What opens
+
+- `open` with `onOpenChange`, always. The app decides when it is open, and what a button in it does.
+- `Drawer` for forms, `Dialog` for a short answer, `ConfirmDialog` for a question before something happens, `Popover` for more about something, `Menu` for what can be done.
+- **`Drawer`** lies over the `DrawerArea` around it, whose page is `inert` meanwhile, and what is beside that stays in use. It slides out by itself after React took it away (`leave`), so an app may also just stop showing it. Its five behaviours are checks in `drawer.stories.tsx`: starts in the first field, Escape leaves a field first, beside it stays in use, a question over it goes first, and the keyboard goes back to where it was opened, a menu's button too.
+- Focus starts in the first field, else on the dialog itself, never on Close.
+- `Tooltip` lets Escape through to what its control is in.
+- A story that opens something waits until it is gone before it ends, or axe finds what is just being taken away.
+
+## Keys
+
+- **`Shortcuts`** goes around the app once and has the one listener. No component adds a `keydown` to the window. `useShortcuts` is for what the page does, `keyFor("n")` for a button, and `ShortcutSheet` lists what works now by itself.
+- Single keys never work while somebody types or something is open, unless they say `typing` or `always`. Of two areas on one page, a key goes to the one it was pressed in.
+- `CommandPalette` keeps nothing: the app searches, sorts and runs what is picked, and opens it with a shortcut of its own.
+
+## Heavy parts
+
+`Calendar` and `DateInput` need `@daypicker/react`, an optional peer. An app that has few dates loads them with `lazy`.

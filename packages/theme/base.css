@@ -1,0 +1,13 @@
+/*
+ * What is the same in every theme, for Tailwind CSS 4: import it after "tailwindcss", and a theme
+ * after it. Each part is a file of its own, so that an app can also take only some of them.
+ */
+@import "./base/colors.css";
+@import "./base/spacing.css";
+@import "./base/type.css";
+@import "./base/corners.css";
+@import "./base/shadows.css";
+@import "./base/motion.css";
+@import "./base/elements.css";
+@import "./base/media.css";
+@import "./base/utilities.css";

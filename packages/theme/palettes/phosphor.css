@@ -1,0 +1,14 @@
+/* The green of an old screen, from paper to black. Only a theme uses it; components use its tokens. */
+:root {
+  --phosphor-50: oklch(0.975 0.015 150);
+  --phosphor-100: oklch(0.95 0.025 150);
+  --phosphor-200: oklch(0.9 0.035 150);
+  --phosphor-300: oklch(0.75 0.05 150);
+  --phosphor-400: oklch(0.64 0.06 150);
+  --phosphor-500: oklch(0.52 0.06 150);
+  --phosphor-600: oklch(0.4 0.05 150);
+  --phosphor-700: oklch(0.28 0.035 150);
+  --phosphor-800: oklch(0.22 0.025 150);
+  --phosphor-900: oklch(0.17 0.02 150);
+  --phosphor-950: oklch(0.1 0.012 150);
+}

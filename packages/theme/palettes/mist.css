@@ -1,0 +1,16 @@
+/* Greys with a little teal in them. Only a theme uses it; components use its tokens. */
+:root {
+  --mist-25: #f2f5f5;
+  --mist-50: #eff5f5;
+  --mist-100: #e9eeee;
+  --mist-200: #e3e9e9;
+  --mist-300: #9fb0b3;
+  --mist-400: #7f8e92;
+  --mist-500: #64767a;
+  --mist-600: #5b6a6e;
+  --mist-700: #2c3b3f;
+  --mist-750: #2b383b;
+  --mist-800: #243032;
+  --mist-900: #182123;
+  --mist-950: #101718;
+}

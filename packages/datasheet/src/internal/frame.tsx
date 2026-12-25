@@ -3,9 +3,8 @@ import { CircleAlert } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { SheetCell } from "../datasheet.tsx";
 import { HATCH } from "./hatch.ts";
+import { LINE } from "./line.ts";
 
-/** As high as a line of text with the room around it, whatever is in the cell. */
-export const LINE = "h-[calc(1lh+4*var(--spacing))] pointer-coarse:h-10";
 /**
  * A ring over the lines around the cell, in one piece, so that it is as thick on every side. In the
  * corners of the last row it goes round with the panel, whose `--corner` it is; at the start less

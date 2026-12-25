@@ -16,6 +16,8 @@ export interface SheetColumn {
   fixed?: boolean;
   /** People type in it. What is pasted fills these, one after the other. */
   typed?: boolean;
+  /** For `HandleCell`. In the header is the box that ticks all rows. */
+  handle?: boolean;
   /** Its name is only heard, such as that of the actions. */
   hiddenName?: boolean;
 }

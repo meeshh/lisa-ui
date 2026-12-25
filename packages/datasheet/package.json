@@ -42,7 +42,8 @@
     "check-package": "publint --strict"
   },
   "dependencies": {
-    "@lisa-ui/react": "workspace:^"
+    "@lisa-ui/react": "workspace:^",
+    "@lisa-ui/utils": "workspace:^"
   },
   "peerDependencies": {
     "@base-ui/react": "^1.10.0",

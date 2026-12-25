@@ -78,6 +78,9 @@ importers:
       '@lisa-ui/react':
         specifier: workspace:^
         version: link:../react
+      '@lisa-ui/utils':
+        specifier: workspace:^
+        version: link:../utils
     devDependencies:
       '@base-ui/react':
         specifier: ^1.10.0

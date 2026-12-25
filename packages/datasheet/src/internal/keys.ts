@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
+import { CELL, cellsIn, onCellKey, ROW } from "./typing.ts";
 
-const ROW = "tr[data-sheet-row]";
 const HEAD = "th[data-sheet-column]";
 const all = (root: Element, selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
 const levelOf = (row: Element) => Number(row.getAttribute("aria-level") ?? 1);
@@ -41,6 +41,12 @@ const inRow = (event: KeyboardEvent, table: HTMLElement, row: HTMLElement, rtl: 
   const rows = all(table, ROW);
   const at = rows.indexOf(row);
   switch (event.key) {
+    // Enter only when the row has nothing else to do with it.
+    case "Enter":
+    case "F2": {
+      const [first] = cellsIn(row);
+      return first && go(event, first);
+    }
     case "ArrowDown":
       return go(event, rows[at + 1]);
     case "ArrowUp":
@@ -82,13 +88,16 @@ const inHead = (
 /**
  * The keys of a treegrid, as long as the row itself has the keyboard and not something in it. From
  * the first row the arrow goes up into the header, where Shift with an arrow changes the width.
+ * In a cell the keys are those of `onCellKey`.
  */
 export const onSheetKey = (
   event: KeyboardEvent<HTMLElement>,
   resize: (column: string, by: number | null) => void,
+  onEnd?: (rowId: string) => void,
 ) => {
   const at = event.target;
   if (!(at instanceof HTMLElement) || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (at instanceof HTMLInputElement && at.matches(CELL)) return onCellKey(event, at, onEnd);
   const table = event.currentTarget;
   const rtl = getComputedStyle(table).direction === "rtl";
   if (at.matches(ROW)) inRow(event, table, at, rtl);

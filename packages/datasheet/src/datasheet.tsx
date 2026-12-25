@@ -2,11 +2,15 @@
 import { cn } from "@lisa-ui/react/cn";
 import { ChevronDown } from "lucide-react";
 import {
+  type ClipboardEvent,
   type ComponentProps,
   type CSSProperties,
+  type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
   use,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -27,8 +31,9 @@ import {
   useColumnCount,
 } from "./internal/context.ts";
 import { keepOneStop, onSheetKey } from "./internal/keys.ts";
+import { CELL, type PastedCell, placePasted } from "./internal/typing.ts";
 
-export type { SheetColumn, SheetWidths };
+export type { PastedCell, SheetColumn, SheetWidths };
 
 const placeOf = ({ pinned, offset }: PlacedColumn): CSSProperties => {
   if (!pinned) return {};
@@ -40,10 +45,28 @@ const HEAD = "h-9 border-b border-line px-2.5 not-last:border-e";
 const headClass = ({ pinned, numeric }: PlacedColumn) =>
   cn(HEAD, numeric && "text-end", pinned && "sticky z-20", pinned === "end" && EDGE);
 
+/** One for us and one for the app. */
+const useMergedRefs = <T,>(own: { current: T | null }, given: Ref<T> | undefined) =>
+  useCallback(
+    (node: T) => {
+      own.current = node;
+      const clean = typeof given === "function" ? given(node) : undefined;
+      if (given && typeof given === "object") given.current = node;
+      return () => {
+        own.current = null;
+        if (clean) clean();
+        else if (typeof given === "function") given(null);
+        else if (given) given.current = null;
+      };
+    },
+    [own, given],
+  );
+
 const LABELS = {
   resize: "Shift and an arrow change the width, Enter gives back the usual one",
   width: (column: string, width: number) => `${column}: ${width} pixels wide`,
   usual: (column: string) => `${column}: the usual width`,
+  pasted: (cells: number) => (cells === 1 ? "1 cell pasted" : `${cells} cells pasted`),
 };
 export type DataSheetLabels = typeof LABELS;
 
@@ -105,6 +128,13 @@ export interface DataSheetProps extends Omit<ComponentProps<"table">, "className
   onWidthsChange?: ((widths: SheetWidths) => void) | undefined;
   /** By column: what everything comes to. Stays in place under the header. */
   totals?: Readonly<Record<string, ReactNode>>;
+  /** Cells copied from a spreadsheet, each with where it goes. Those that are locked are left out. */
+  onPasteCells?: ((cells: PastedCell[]) => void) | undefined;
+  /** Enter in the last row, which is where the app may add one. */
+  onEnterAtEnd?: ((rowId: string) => void) | undefined;
+  /** ⌘Z or Ctrl Z, unless what was just typed in a cell can be taken back there. */
+  onUndo?: (() => void) | undefined;
+  onRedo?: (() => void) | undefined;
   labels?: Partial<DataSheetLabels>;
   /** Of what scrolls, such as how high it may get. */
   className?: string;
@@ -118,14 +148,20 @@ export const DataSheet = ({
   widths = {},
   onWidthsChange,
   totals,
+  onPasteCells,
+  onEnterAtEnd,
+  onUndo,
+  onRedo,
   labels,
   className,
   children,
+  ref,
   ...props
 }: DataSheetProps) => {
   const words = { ...LABELS, ...labels };
   const table = useRef<HTMLTableElement>(null);
   const [said, setSaid] = useState("");
+  const merged = useMergedRefs(table, ref);
   const placed = useMemo(() => placeColumns(columns, widths), [columns, widths]);
   const byId = useMemo(() => new Map(placed.columns.map((one) => [one.id, one])), [placed]);
   // Rows come and go with every change, and one of them always has to be there for Tab.
@@ -144,6 +180,30 @@ export const DataSheet = ({
     resize(id, width);
     setSaid(width === null ? words.usual(column.name) : words.width(column.name, width));
   };
+  /** Something was typed since the keyboard came into this cell: the browser takes that back. */
+  const typing = useRef(false);
+  const undoKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key.toLowerCase() !== "z" || !(event.metaKey || event.ctrlKey) || event.altKey)
+      return;
+    const run = event.shiftKey ? onRedo : onUndo;
+    if (!run || typing.current) return;
+    event.preventDefault();
+    run();
+  };
+  const paste = (event: ClipboardEvent<HTMLElement>) => {
+    const at = event.target;
+    if (!onPasteCells || !(at instanceof HTMLInputElement) || !at.matches(CELL)) return;
+    const typed = columns.filter((column) => column.typed).map((column) => column.id);
+    const text = event.clipboardData.getData("text/plain");
+    const cells = placePasted(event.currentTarget, at, typed, text);
+    if (!cells) return;
+    event.preventDefault();
+    // Out and in again, so that a cell half typed in shows what was pasted.
+    at.blur();
+    if (cells.length) onPasteCells(cells);
+    at.focus();
+    setSaid(words.pasted(cells.length));
+  };
   return (
     <Columns value={byId}>
       <div className="@container/sheet relative">
@@ -156,15 +216,26 @@ export const DataSheet = ({
             // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: with rows to open it is a treegrid
             role="treegrid"
             {...props}
-            ref={table}
+            ref={merged}
             onKeyDown={(event) => {
               props.onKeyDown?.(event);
-              if (!event.defaultPrevented) onSheetKey(event, resizeByKey);
+              if (event.defaultPrevented) return;
+              undoKey(event);
+              onSheetKey(event, resizeByKey, onEnterAtEnd);
             }}
             onFocus={(event) => {
               props.onFocus?.(event);
               const row = (event.target as HTMLElement).closest<HTMLElement>("tr[data-sheet-row]");
               if (row) keepOneStop(event.currentTarget, row);
+              typing.current = false;
+            }}
+            onInput={(event) => {
+              props.onInput?.(event);
+              typing.current = true;
+            }}
+            onPaste={(event) => {
+              props.onPaste?.(event);
+              if (!event.defaultPrevented) paste(event);
             }}
             className="w-full table-fixed border-separate border-spacing-0 text-start"
             style={{ minWidth: placed.total }}
@@ -258,16 +329,18 @@ const ROW =
   "scroll-mt-20 outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--surface))]";
 
 interface RowBase extends Omit<ComponentProps<"tr">, "onToggle"> {
+  /** Names it where cells are pasted or Enter ends. */
+  rowId?: string | undefined;
   /** How deep it is: 0 at the top. */
   level?: number;
   /** For a row with rows in it: whether they show. */
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   edge?: SheetEdge | undefined;
-  /** Enter on the row. Without it, a row with rows in it opens or closes. */
+  /** Enter on the row. Without it, a row with rows in it opens or closes, and another goes into its first cell. */
   onEnter?: (() => void) | undefined;
 }
-const useRow = ({ level = 0, open, onOpenChange, edge, onEnter, onKeyDown }: RowBase) => {
+const useRow = ({ rowId, level = 0, open, onOpenChange, edge, onEnter, onKeyDown }: RowBase) => {
   const toggle = () => onOpenChange?.(!open);
   const act = onEnter ?? (onOpenChange ? toggle : undefined);
   return {
@@ -275,6 +348,7 @@ const useRow = ({ level = 0, open, onOpenChange, edge, onEnter, onKeyDown }: Row
     line: edge ? EDGES[edge] : "transparent",
     row: {
       "data-sheet-row": "",
+      "data-row-id": rowId,
       tabIndex: -1,
       "aria-level": level + 1,
       "aria-expanded": open,
@@ -284,7 +358,7 @@ const useRow = ({ level = 0, open, onOpenChange, edge, onEnter, onKeyDown }: Row
         event.preventDefault();
         act();
       },
-    } satisfies ComponentProps<"tr"> & { "data-sheet-row": string },
+    } satisfies ComponentProps<"tr"> & Record<`data-${string}`, string | undefined>,
   };
 };
 
@@ -294,7 +368,8 @@ export interface SheetRowProps extends RowBase {
   selected?: boolean;
 }
 export const SheetRow = ({ heading = false, selected = false, ...all }: SheetRowProps) => {
-  const { level = 0, open, onOpenChange: _, edge: __, onEnter: ___, className, ...props } = all;
+  const { level = 0, open, className, ...others } = all;
+  const { rowId: _, onOpenChange: __, edge: ___, onEnter: ____, ...props } = others;
   const { row, toggle, line } = useRow(all);
   const state: RowState = { level, heading, open, toggle, edge: line };
   return (
@@ -302,6 +377,7 @@ export const SheetRow = ({ heading = false, selected = false, ...all }: SheetRow
       <tr
         {...props}
         {...row}
+        data-heading={heading || undefined}
         aria-selected={selected || undefined}
         className={cn(
           "group/row",
@@ -342,10 +418,13 @@ export interface SheetCellProps extends ComponentProps<"td"> {
   column: string;
   /** Names the arrow in the main cell. */
   toggleLabel?: string;
+  /** Without room around what is in it, for something that fills the cell. */
+  flush?: boolean;
 }
 export const SheetCell = ({
   column: id,
   toggleLabel = "Show what is in it",
+  flush = false,
   className,
   style,
   children,
@@ -362,6 +441,8 @@ export const SheetCell = ({
       {...props}
       className={cn(
         "relative overflow-hidden border-b border-line p-0 align-top not-last:border-e",
+        // The one after it may have a ring, which goes over this line where this one is pinned.
+        "has-[+td_[data-sheet-cell]:focus]:border-e-primary!",
         row.heading && !pinned && "border-e-transparent",
         row.heading && main && "font-semibold",
         numeric && "text-end tabular-nums",
@@ -381,10 +462,10 @@ export const SheetCell = ({
               <Toggle label={toggleLabel} open={row.open} onToggle={row.toggle} />
             </span>
           )}
-          <span className="block min-w-0 flex-1 px-2.5 py-2">{children}</span>
+          <span className={cn("block min-w-0 flex-1", !flush && "px-2.5 py-2")}>{children}</span>
         </span>
       ) : (
-        <span className="block truncate px-2.5 py-2">{children}</span>
+        <span className={cn("block", !flush && "truncate px-2.5 py-2")}>{children}</span>
       )}
     </td>
   );
@@ -400,7 +481,7 @@ export interface SheetGroupRowProps extends Omit<RowBase, "title" | "children"> 
 /** A row over the whole width, such as a supplier with what comes from there. Stays in sight. */
 export const SheetGroupRow = ({ title, actions, amount, ...all }: SheetGroupRowProps) => {
   const { level: _, open: __, onOpenChange: ___, edge: ____, onEnter: _____, ...props } = all;
-  const { className, ...rest } = props;
+  const { className, rowId: ______, ...rest } = props;
   const { row, line } = useRow({ edge: 1, ...all });
   const span = useColumnCount();
   return (

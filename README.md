@@ -2,13 +2,13 @@
 
 Accessible React components, a Tailwind CSS 4 theme and small utilities.
 
-| Package              | What it is                                                                      |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `@lisa-ui/theme`     | Colours, type, shadows and motion, in light and dark. CSS only.                 |
-| `@lisa-ui/react`     | React components on [Base UI](https://base-ui.com).                             |
-| `@lisa-ui/datagrid`  | Parts for lists of records. Bring your own table logic, such as TanStack Table. |
-| `@lisa-ui/datasheet` | A table to work in: rows in rows, pinned and resizable columns, totals.         |
-| `@lisa-ui/utils`     | Small pure functions.                                                           |
+| Package              | What it is                                                                        |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `@lisa-ui/theme`     | Colours, type, shadows and motion, in light and dark. CSS only.                   |
+| `@lisa-ui/react`     | React components on [Base UI](https://base-ui.com).                               |
+| `@lisa-ui/datagrid`  | Parts for lists of records. Bring your own table logic, such as TanStack Table.   |
+| `@lisa-ui/datasheet` | A table to work in: rows in rows, cells to type in, pinned and resizable columns. |
+| `@lisa-ui/utils`     | Small pure functions.                                                             |
 
 Not published yet.
 

@@ -1,25 +1,29 @@
 import type { KeyboardEvent } from "react";
 
-export const CELL = "input[data-sheet-cell]:not(:disabled)";
+export const CELL = "[data-sheet-cell]:not(:disabled)";
 export const ROW = "tr[data-sheet-row]";
-type Input = HTMLInputElement;
 
-export const cellsIn = (root: Element) => [...root.querySelectorAll<Input>(CELL)];
+export const cellsIn = (root: Element) => [...root.querySelectorAll<HTMLElement>(CELL)];
 const inColumn = (table: Element, column: string) =>
   cellsIn(table).filter((one) => one.dataset.sheetCell === column);
 
 /** The arrows stay in the text until they are at its edge, or all of it is selected. */
-const leavesText = (input: Input, toTheRight: boolean) => {
+const leavesText = (input: HTMLElement, toTheRight: boolean) => {
+  if (!(input instanceof HTMLInputElement) || input.type === "checkbox") return true;
+  // A date goes from its day to its month with them.
+  if (input.selectionStart === null) return false;
   const { selectionStart: start, selectionEnd: end, value } = input;
   if (start === 0 && end === value.length) return true;
   const last = toTheRight !== (getComputedStyle(input).direction === "rtl");
   return start === end && start === (last ? value.length : 0);
 };
 
-const nextTo = (event: KeyboardEvent, table: Element, from: Input) => {
+const nextTo = (event: KeyboardEvent, table: Element, from: HTMLElement) => {
   const column = from.dataset.sheetCell ?? "";
   const down = { Enter: event.shiftKey ? -1 : 1, ArrowDown: 1, ArrowUp: -1 }[event.key];
-  if (down) {
+  // They change the day of a date.
+  const date = from instanceof HTMLInputElement && from.type === "date";
+  if (down && !(date && event.key !== "Enter")) {
     const cells = inColumn(table, column);
     return { to: cells[cells.indexOf(from) + down] };
   }
@@ -30,14 +34,25 @@ const nextTo = (event: KeyboardEvent, table: Element, from: Input) => {
   return { to: cells[cells.indexOf(from) + (forward ? 1 : -1)] };
 };
 
+const CHOICE = `button${CELL}`;
+/** On a choice the arrows go on, and only Enter, Space or a letter is its own. */
+export const onChoiceKey = (event: KeyboardEvent<HTMLElement>) => {
+  const at = event.target;
+  if (!(at instanceof HTMLElement) || !at.matches(CHOICE)) return;
+  if (event.altKey || event.metaKey || event.ctrlKey || !event.key.startsWith("Arrow")) return;
+  event.stopPropagation();
+  onCellKey(event, at);
+};
 /** Enter and the arrows go from cell to cell, as in a spreadsheet, and Escape back to the row. */
 export const onCellKey = (
   event: KeyboardEvent<HTMLElement>,
-  from: Input,
+  from: HTMLElement,
   onEnd?: (rowId: string) => void,
 ) => {
   // Enter also ends a word in Japanese or Chinese.
   if (event.nativeEvent.isComposing) return;
+  // It opens a choice.
+  if (event.key === "Enter" && from.matches(CHOICE)) return;
   const row = from.closest<HTMLElement>(ROW);
   if (event.key === "Escape") {
     event.preventDefault();
@@ -76,7 +91,7 @@ const readCells = (text: string) => {
  */
 export const placePasted = (
   table: Element,
-  from: Input,
+  from: HTMLElement,
   columns: readonly string[],
   text: string,
 ): PastedCell[] | null => {

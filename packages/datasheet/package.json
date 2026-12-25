@@ -47,6 +47,7 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1.10.0",
+    "@daypicker/react": "^10.0.3",
     "@lisa-ui/theme": "workspace:^",
     "lucide-react": "^1.94.0",
     "react": "^19.0.0",
@@ -55,6 +56,7 @@
   },
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
+    "@daypicker/react": "^10.0.3",
     "@lisa-ui/theme": "workspace:^",
     "@storybook/react-vite": "^11.1.0",
     "@types/react": "^19.3.4",
@@ -64,5 +66,10 @@
     "react-dom": "^19.3.1",
     "storybook": "^11.1.0",
     "tailwindcss": "^4.3.5"
+  },
+  "peerDependenciesMeta": {
+    "@daypicker/react": {
+      "optional": true
+    }
   }
 }

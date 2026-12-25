@@ -20,6 +20,8 @@ export interface DateInputProps
   onSettled?: (value: string) => void;
   /** May be left empty, so the calendar can empty it. */
   clearable?: boolean;
+  /** Only the date and its button, for a place that has a frame of its own. */
+  bare?: boolean;
   labels?: { open: string; calendar: string; today: string; clear: string };
 }
 const LABELS = { open: "Open calendar", calendar: "Calendar", today: "Today", clear: "Clear" };
@@ -36,6 +38,7 @@ export function DateInput({
   onSettled,
   onBlur,
   clearable = false,
+  bare = false,
   labels = LABELS,
   today = toIso(new Date()),
   weekStartsOn,
@@ -79,7 +82,7 @@ export function DateInput({
     >
       <span
         ref={box}
-        className={cn("flex items-center", control ? null : "relative w-full", className)}
+        className={cn("flex items-center", control || bare ? null : "relative w-full", className)}
       >
         <Field.Control
           {...props}
@@ -102,7 +105,11 @@ export function DateInput({
             event.preventDefault();
             show(false);
           }}
-          className={cn(look, "flex-1", control ? "pe-1" : "pe-9")}
+          className={cn(
+            bare ? "min-w-0 bg-transparent outline-none" : look,
+            "flex-1",
+            !bare && (control ? "pe-1" : "pe-9"),
+          )}
         />
         <Popover.Trigger
           ref={button}
@@ -110,7 +117,7 @@ export function DateInput({
           disabled={props.disabled}
           className={cn(
             "grid size-7 shrink-0 place-items-center rounded-md text-soft hover:bg-raised hover:text-ink data-popup-open:text-primary pointer-coarse:size-10",
-            control ? "me-1.5" : "absolute end-0.5",
+            !bare && (control ? "me-1.5" : "absolute end-0.5"),
           )}
         >
           <CalendarDays aria-hidden className="size-4" />

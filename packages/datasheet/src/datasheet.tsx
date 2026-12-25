@@ -8,9 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
-  type Ref,
   use,
-  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -31,7 +29,8 @@ import {
   useColumnCount,
 } from "./internal/context.ts";
 import { keepOneStop, onSheetKey } from "./internal/keys.ts";
-import { CELL, type PastedCell, placePasted } from "./internal/typing.ts";
+import { useMergedRefs } from "./internal/refs.ts";
+import { CELL, onChoiceKey, type PastedCell, placePasted } from "./internal/typing.ts";
 
 export type { PastedCell, SheetColumn, SheetWidths };
 
@@ -42,24 +41,13 @@ const placeOf = ({ pinned, offset }: PlacedColumn): CSSProperties => {
 /** The line beside what is pinned at the end, over whatever scrolls under it. */
 const EDGE = "shadow-[-1px_0_0_var(--line)] rtl:shadow-[1px_0_0_var(--line)]";
 const HEAD = "h-9 border-b border-line px-2.5 not-last:border-e";
-const headClass = ({ pinned, numeric }: PlacedColumn) =>
-  cn(HEAD, numeric && "text-end", pinned && "sticky z-20", pinned === "end" && EDGE);
-
-/** One for us and one for the app. */
-const useMergedRefs = <T,>(own: { current: T | null }, given: Ref<T> | undefined) =>
-  useCallback(
-    (node: T) => {
-      own.current = node;
-      const clean = typeof given === "function" ? given(node) : undefined;
-      if (given && typeof given === "object") given.current = node;
-      return () => {
-        own.current = null;
-        if (clean) clean();
-        else if (typeof given === "function") given(null);
-        else if (given) given.current = null;
-      };
-    },
-    [own, given],
+const headClass = ({ pinned, numeric, centered }: PlacedColumn) =>
+  cn(
+    HEAD,
+    numeric && "text-end",
+    centered && "text-center",
+    pinned && "sticky z-20",
+    pinned === "end" && EDGE,
   );
 
 const LABELS = {
@@ -192,7 +180,7 @@ export const DataSheet = ({
   };
   const paste = (event: ClipboardEvent<HTMLElement>) => {
     const at = event.target;
-    if (!onPasteCells || !(at instanceof HTMLInputElement) || !at.matches(CELL)) return;
+    if (!onPasteCells || !(at instanceof HTMLElement) || !at.matches(CELL)) return;
     const typed = columns.filter((column) => column.typed).map((column) => column.id);
     const text = event.clipboardData.getData("text/plain");
     const cells = placePasted(event.currentTarget, at, typed, text);
@@ -222,6 +210,11 @@ export const DataSheet = ({
               if (event.defaultPrevented) return;
               undoKey(event);
               onSheetKey(event, resizeByKey, onEnterAtEnd);
+            }}
+            // Before the control itself, whose own arrows would open or change it.
+            onKeyDownCapture={(event) => {
+              props.onKeyDownCapture?.(event);
+              onChoiceKey(event);
             }}
             onFocus={(event) => {
               props.onFocus?.(event);
@@ -265,6 +258,7 @@ export const DataSheet = ({
                         headClass(column),
                         "bg-raised text-start font-medium text-soft",
                         column.numeric && "text-end",
+                        column.centered && "text-center",
                         !column.pinned && "relative",
                         "outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--raised))] focus-visible:text-ink focus-visible:inset-ring-1 focus-visible:inset-ring-primary",
                       )}
@@ -462,7 +456,15 @@ export const SheetCell = ({
               <Toggle label={toggleLabel} open={row.open} onToggle={row.toggle} />
             </span>
           )}
-          <span className={cn("block min-w-0 flex-1", !flush && "px-2.5 py-2")}>{children}</span>
+          <span
+            className={cn(
+              "block min-w-0 flex-1",
+              !flush && "px-2.5 py-2",
+              row.open !== undefined && "-ms-1.5",
+            )}
+          >
+            {children}
+          </span>
         </span>
       ) : (
         <span className={cn("block", !flush && "truncate px-2.5 py-2")}>{children}</span>

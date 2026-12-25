@@ -5,6 +5,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
+import { ActionsCell } from "./cells.tsx";
 import {
   DataSheet,
   type DataSheetProps,
@@ -127,13 +128,11 @@ const Quote = (props: Partial<DataSheetProps>) => {
             <SheetCell column="quantity">{part.quantity}</SheetCell>
             <SheetCell column="price">{part.price ? money(part.price) : ""}</SheetCell>
             <SheetCell column="amount">{money(sum(part))}</SheetCell>
-            <SheetCell column="actions">
-              <span className="-mx-2 -my-1.5 block">
-                <IconButton label={`More about ${part.name}`}>
-                  <EllipsisVertical aria-hidden />
-                </IconButton>
-              </span>
-            </SheetCell>
+            <ActionsCell column="actions">
+              <IconButton label={`More about ${part.name}`}>
+                <EllipsisVertical aria-hidden />
+              </IconButton>
+            </ActionsCell>
           </SheetRow>
         ))}
       </DataSheet>

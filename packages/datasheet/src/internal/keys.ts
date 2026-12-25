@@ -97,7 +97,7 @@ export const onSheetKey = (
 ) => {
   const at = event.target;
   if (!(at instanceof HTMLElement) || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (at instanceof HTMLInputElement && at.matches(CELL)) return onCellKey(event, at, onEnd);
+  if (at.matches(CELL)) return onCellKey(event, at, onEnd);
   const table = event.currentTarget;
   const rtl = getComputedStyle(table).direction === "rtl";
   if (at.matches(ROW)) inRow(event, table, at, rtl);

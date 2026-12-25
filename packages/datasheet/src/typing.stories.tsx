@@ -1,54 +1,155 @@
 import { Button } from "@lisa-ui/react/button";
+import { IconButton } from "@lisa-ui/react/icon-button";
 import { Panel } from "@lisa-ui/react/panel";
+import { readNumber } from "@lisa-ui/utils/numbers";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Hammer, Package, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { expect, waitFor } from "storybook/test";
-import { focusCell, NumberCell, TextCell } from "./cells.tsx";
+import { expect, waitFor, within } from "storybook/test";
+import {
+  ActionsCell,
+  CheckCell,
+  ChoiceCell,
+  CurrencyCell,
+  focusCell,
+  NumberCell,
+  PercentCell,
+  TextCell,
+} from "./cells.tsx";
 import { DataSheet, type PastedCell, SheetCell, type SheetColumn, SheetRow } from "./datasheet.tsx";
+import { DateCell } from "./date-cell.tsx";
 import { useUndo } from "./undo.tsx";
 
 const COLUMNS: SheetColumn[] = [
-  { id: "name", name: "Name", width: 220, main: true, pinned: "start", typed: true },
-  { id: "unit", name: "Unit", width: 90, typed: true },
-  { id: "quantity", name: "Quantity", width: 100, numeric: true, typed: true },
-  { id: "price", name: "Unit price", width: 120, numeric: true, typed: true },
-  { id: "amount", name: "Amount", width: 120, numeric: true },
+  { id: "name", name: "Name", width: 190, main: true, pinned: "start", typed: true },
+  { id: "unit", name: "Unit", width: 96 },
+  { id: "quantity", name: "Quantity", width: 96, numeric: true, typed: true },
+  { id: "price", name: "Unit price", width: 116, numeric: true, typed: true },
+  { id: "discount", name: "Discount", width: 92, numeric: true, typed: true },
+  { id: "due", name: "Needed by", width: 136 },
+  { id: "taxed", name: "Tax", width: 56, centered: true },
+  { id: "amount", name: "Amount", width: 124, numeric: true },
+  { id: "actions", name: "Actions", width: 48, fixed: true, hiddenName: true, pinned: "end" },
 ];
+const UNITS = ["piece", "hour", "metre"].map((unit) => ({ value: unit, label: unit }));
 
 // Stands for the app: what a row is, what a change means, and what is locked or wrong.
 interface Line {
   id: string;
   name: string;
   heading?: boolean;
+  work?: boolean;
   unit: string;
   quantity: number | null;
-  price: number;
-  /** Follows a price list. */
+  price: number | null;
+  discount: number | null;
+  due: string;
+  taxed: boolean;
+  /** Its price follows a list. */
   listed?: boolean;
 }
-const line = (id: string, name: string, quantity: number, price: number, listed = false): Line => ({
-  ...{ id, name, quantity, price, listed, unit: "piece" },
+const line = (id: string, name: string, quantity: number, price: number): Line => ({
+  ...{ id, name, quantity, price, unit: "piece", discount: null, due: "2027-02-15", taxed: true },
 });
 const LINES: Line[] = [
   { ...line("kitchen", "Kitchen", 0, 0), heading: true },
-  line("top", "Oak worktop", 2, 310),
-  line("sink", "Steel sink", 1, 140, true),
-  line("tap", "Mixer tap", 1, 85),
+  { ...line("top", "Oak worktop", 2, 1310), discount: 10 },
+  { ...line("sink", "Steel sink", 1, 140), listed: true },
+  { ...line("tap", "Mixer tap", 1, 85.5) },
+  { ...line("fit", "Fitting", 6, 48), unit: "hour", work: true, taxed: false },
 ];
-const money = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: 2 });
-/** The app may take more than a number. */
-const sumOf = (text: string) => {
-  const parts = text.replace(/^=/, "").split("*").map(Number);
-  return parts.some(Number.isNaN) ? null : parts.reduce((all, one) => all * one, 1);
-};
+const amountOf = ({ quantity, price, discount }: Line) =>
+  Math.round((quantity ?? 0) * (price ?? 0) * (100 - (discount ?? 0))) / 100;
 const change = (id: string, part: Partial<Line>) => (lines: Line[]) =>
   lines.map((one) => (one.id === id ? { ...one, ...part } : one));
 const fill = (cells: PastedCell[]) => (lines: Line[]) =>
-  cells.reduce((now, { row, column, text }) => {
-    const number = column === "quantity" || column === "price";
-    return change(row, { [column]: number ? sumOf(text) : text })(now);
-  }, lines);
+  cells.reduce(
+    (now, { row, column, text }) =>
+      change(row, { [column]: column === "name" ? text : readNumber(text) })(now),
+    lines,
+  );
 
+const LOCALE = "en-US";
+const FIXED = { currency: "USD", locale: LOCALE };
+interface LineRowProps {
+  line: Line;
+  onChange: (part: Partial<Line>) => void;
+  onRemove: () => void;
+}
+const LineRow = ({ line, onChange, onRemove }: LineRowProps) => {
+  const called = line.name || "the new row";
+  return (
+    <SheetRow rowId={line.id} level={1} edge={1}>
+      <TextCell
+        column="name"
+        aria-label={`Name of ${called}`}
+        placeholder="Give it a name"
+        start={line.work ? <Hammer aria-label="Work" /> : <Package aria-label="Product" />}
+        value={line.name}
+        onValueChange={(name) => onChange({ name })}
+      />
+      <ChoiceCell
+        column="unit"
+        aria-label={`Unit of ${called}`}
+        options={UNITS}
+        value={line.unit}
+        onValueChange={(unit) => onChange({ unit })}
+      />
+      <NumberCell
+        column="quantity"
+        aria-label={`Quantity of ${called}`}
+        min={0}
+        sums
+        locale={LOCALE}
+        value={line.quantity}
+        error={line.quantity ? undefined : "How many?"}
+        onValueChange={(quantity) => onChange({ quantity })}
+      />
+      <CurrencyCell
+        {...FIXED}
+        column="price"
+        aria-label={`Price of ${called}`}
+        min={0}
+        locked={line.listed ?? false}
+        value={line.price}
+        onValueChange={(price) => onChange({ price })}
+      />
+      <PercentCell
+        column="discount"
+        aria-label={`Discount on ${called}`}
+        min={0}
+        max={100}
+        value={line.discount}
+        onValueChange={(discount) => onChange({ discount })}
+      />
+      <DateCell
+        column="due"
+        aria-label={`When ${called} is needed`}
+        value={line.due}
+        onValueChange={(due) => onChange({ due })}
+      />
+      <CheckCell
+        column="taxed"
+        aria-label={`Tax on ${called}`}
+        checked={line.taxed}
+        onCheckedChange={(taxed) => onChange({ taxed })}
+      />
+      <CurrencyCell
+        {...FIXED}
+        column="amount"
+        aria-label={`Amount of ${called}`}
+        value={amountOf(line)}
+      />
+      <ActionsCell column="actions">
+        <IconButton label={`Remove ${called}`} onClick={onRemove}>
+          <Trash2 aria-hidden />
+        </IconButton>
+      </ActionsCell>
+    </SheetRow>
+  );
+};
+
+const money = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "USD" });
 const Quote = () => {
   const [lines, setLines] = useState(LINES);
   const sheet = useRef<HTMLTableElement>(null);
@@ -61,73 +162,54 @@ const Quote = () => {
     apply((now) => [...now, line(id, "", 1, 0)]);
     requestAnimationFrame(() => focusCell(sheet.current, id, "name"));
   };
-  const total = lines.reduce((sum, { quantity, price }) => sum + (quantity ?? 0) * price, 0);
   return (
     <Panel flush>
-      <div className="flex gap-2 border-b border-line p-3">
-        <Button onClick={add}>Add</Button>
-        <Button onClick={undo} disabled={!canUndo}>
-          Undo
+      <div className="flex gap-1 border-b border-line p-2">
+        <Button variant="ghost" onClick={add}>
+          <Plus aria-hidden /> Add a row
         </Button>
-        <Button onClick={redo} disabled={!canRedo}>
-          Redo
-        </Button>
+        <IconButton label="Undo" onClick={undo} disabled={!canUndo}>
+          <Undo2 aria-hidden />
+        </IconButton>
+        <IconButton label="Redo" onClick={redo} disabled={!canRedo}>
+          <Redo2 aria-hidden />
+        </IconButton>
       </div>
       <DataSheet
         ref={sheet}
         aria-label="Quote"
         columns={COLUMNS}
-        totals={{ name: "Everything", amount: money(total) }}
+        totals={{
+          name: "Everything",
+          amount: money.format(lines.reduce((sum, one) => sum + amountOf(one), 0)),
+        }}
         onPasteCells={(cells) => apply(fill(cells))}
         onEnterAtEnd={add}
         onUndo={undo}
         onRedo={redo}
       >
-        {lines.map(({ id, name, heading = false, unit, quantity, price, listed = false }) => {
-          const set = (part: Partial<Line>) =>
-            apply(change(id, part), `${id} ${Object.keys(part)}`);
-          const called = name || "the new row";
-          return (
-            <SheetRow key={id} rowId={id} heading={heading} level={heading ? 0 : 1} edge={1}>
+        {lines.map((one) =>
+          one.heading ? (
+            <SheetRow key={one.id} rowId={one.id} heading edge={1}>
               <TextCell
                 column="name"
-                aria-label={heading ? "Section name" : `Name of ${called}`}
-                placeholder="Give it a name"
-                value={name}
-                onValueChange={(next) => set({ name: next })}
+                aria-label="Section name"
+                value={one.name}
+                onValueChange={(name) => apply(change(one.id, { name }), `${one.id} name`)}
               />
-              {heading ? (
-                COLUMNS.slice(1).map((column) => <SheetCell key={column.id} column={column.id} />)
-              ) : (
-                <>
-                  <TextCell
-                    column="unit"
-                    aria-label={`Unit of ${called}`}
-                    value={unit}
-                    onValueChange={(next) => set({ unit: next })}
-                  />
-                  <NumberCell
-                    column="quantity"
-                    aria-label={`Quantity of ${called}`}
-                    value={quantity}
-                    parse={sumOf}
-                    error={quantity === null ? "How many?" : undefined}
-                    onValueChange={(next) => set({ quantity: next })}
-                  />
-                  <NumberCell
-                    column="price"
-                    aria-label={`Price of ${called}`}
-                    value={price}
-                    format={money}
-                    locked={listed}
-                    onValueChange={(next) => set({ price: next ?? 0 })}
-                  />
-                  <SheetCell column="amount">{money((quantity ?? 0) * price)}</SheetCell>
-                </>
-              )}
+              {COLUMNS.slice(1).map(({ id }) => (
+                <SheetCell key={id} column={id} />
+              ))}
             </SheetRow>
-          );
-        })}
+          ) : (
+            <LineRow
+              key={one.id}
+              line={one}
+              onChange={(part) => apply(change(one.id, part), `${one.id} ${Object.keys(part)}`)}
+              onRemove={() => apply((now) => now.filter(({ id }) => id !== one.id))}
+            />
+          ),
+        )}
       </DataSheet>
     </Panel>
   );
@@ -144,55 +226,128 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = { tags: ["themes"] };
 
+const cellIn =
+  (canvas: ReturnType<typeof within>) =>
+  (name: string, role = "textbox") =>
+    canvas.getByRole(role, { name });
+
 /** Enter goes down, the arrows go everywhere once they are at the edge of the text. */
 export const FromCellToCell: Story = {
   play: async ({ canvas, userEvent }) => {
-    const cell = (name: string) => canvas.getByRole("textbox", { name });
+    const cell = cellIn(canvas);
     await userEvent.click(cell("Quantity of Oak worktop"));
     await userEvent.keyboard("3{Enter}");
     await expect(cell("Quantity of Steel sink")).toHaveFocus();
     await expect(cell("Quantity of Oak worktop")).toHaveValue("3");
-    await expect(canvas.getByRole("row", { name: /^Everything/ })).toHaveTextContent("1,155.00");
     await userEvent.keyboard("{Shift>}{Enter}{/Shift}{ArrowRight}");
     await expect(cell("Price of Oak worktop")).toHaveFocus();
     // Over the locked one.
     await userEvent.keyboard("{ArrowDown}");
     await expect(cell("Price of Mixer tap")).toHaveFocus();
+    // On a choice they go on, too, and don't open it.
     await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
-    await expect(cell("Unit of Mixer tap")).toHaveFocus();
+    await expect(cell("Unit of Mixer tap", "combobox")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(cell("Unit of Fitting", "combobox")).toHaveFocus();
+    await expect(cell("Unit of Fitting", "combobox")).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{ArrowUp}{ArrowLeft}");
+    const name = cell("Name of Mixer tap") as HTMLInputElement;
+    await expect(name).toHaveFocus();
     // In the middle of a text they stay in it.
-    (cell("Unit of Mixer tap") as HTMLInputElement).setSelectionRange(2, 2);
+    name.setSelectionRange(2, 2);
     await userEvent.keyboard("{ArrowRight}");
-    await expect(cell("Unit of Mixer tap")).toHaveFocus();
+    await expect(name).toHaveFocus();
     // Out to the row, and into it.
     await userEvent.keyboard("{Escape}");
-    await expect(cell("Unit of Mixer tap").closest("tr")).toHaveFocus();
+    await expect(name.closest("tr")).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(cell("Name of Mixer tap")).toHaveFocus();
+    await expect(name).toHaveFocus();
     // After the last one the app adds another.
-    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Enter}{Enter}");
     await waitFor(() => expect(cell("Name of the new row")).toHaveFocus());
   },
 };
 
-/** What isn't a number yet doesn't count, an app may take sums, and Escape brings back what was. */
+/** Letters don't get in. A sum counts once it is one, and Escape brings back what was there. */
 export const Numbers: Story = {
   play: async ({ canvas, userEvent }) => {
-    const quantity = canvas.getByRole("textbox", { name: "Quantity of Oak worktop" });
-    const row = quantity.closest("tr");
+    const cell = cellIn(canvas);
+    const quantity = cell("Quantity of Oak worktop");
+    const amount = quantity.closest("tr");
     await userEvent.click(quantity);
-    await userEvent.keyboard("=3*4");
-    await expect(row).toHaveTextContent("3,720.00");
-    await userEvent.keyboard("x");
-    await expect(quantity).toHaveAttribute("aria-invalid", "true");
-    await expect(row).toHaveTextContent("3,720.00");
+    await userEvent.keyboard("a5b");
+    await expect(quantity).toHaveValue("5");
+    await userEvent.keyboard("{Escape}=3*4");
+    await expect(quantity).toHaveValue("=3*4");
+    await expect(amount).toHaveTextContent("14,148.00");
     await userEvent.keyboard("{Escape}");
     await expect(quantity).toHaveValue("2");
-    await expect(row).toHaveTextContent("620.00");
     await expect(quantity).toHaveFocus();
     await userEvent.clear(quantity);
+    await expect(await within(document.body).findAllByText("How many?")).toHaveLength(2);
     await userEvent.tab();
     await expect(quantity).toHaveAccessibleDescription("How many?");
+  },
+};
+
+/** Reads "1,310.00" at rest and "1310" while it is changed. Its sign is read out as well. */
+export const Money: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const cell = cellIn(canvas);
+    const price = cell("Price of Oak worktop");
+    await expect(price).toHaveValue("1,310.00");
+    await expect(price).toHaveAccessibleDescription("$");
+    await userEvent.click(price);
+    await expect(price).toHaveValue("1310");
+    // One point, and nothing below what it may be.
+    await userEvent.keyboard("-12.5.0");
+    await expect(price).toHaveValue("12.50");
+    await userEvent.tab();
+    await expect(price).toHaveValue("12.50");
+    const discount = cell("Discount on Oak worktop");
+    await userEvent.click(discount);
+    await userEvent.keyboard("150");
+    await userEvent.tab();
+    await expect(discount).toHaveValue("100");
+  },
+};
+
+/** A price copied from a web page or a mail goes in as the number it is. */
+export const PastingMoney: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const price = cellIn(canvas)("Price of Oak worktop");
+    await userEvent.click(price);
+    paste(price, "1.200,75 €");
+    await expect(price).toHaveValue("1200.75");
+    await userEvent.tab();
+    await expect(price).toHaveValue("1,200.75");
+    await userEvent.click(price);
+    paste(price, "on request");
+    await expect(price).toHaveValue("1200.75");
+  },
+};
+
+/** Enter opens a choice, Space ticks a box, and Enter leaves a date for the one under it. */
+export const OtherKinds: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const cell = cellIn(canvas);
+    const page = within(document.body);
+    const unit = cell("Unit of Oak worktop", "combobox");
+    unit.focus();
+    await userEvent.keyboard("{Enter}");
+    const option = await page.findByRole("option", { name: "piece" });
+    await waitFor(() => expect(option).toHaveFocus());
+    await userEvent.click(page.getByRole("option", { name: "metre" }));
+    await expect(unit).toHaveTextContent("metre");
+    await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());
+    const tax = cell("Tax on Oak worktop", "checkbox");
+    tax.focus();
+    await userEvent.keyboard(" {Enter}");
+    await expect(tax).not.toBeChecked();
+    await expect(cell("Tax on Steel sink", "checkbox")).toHaveFocus();
+    canvas.getByLabelText("When Oak worktop is needed").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByLabelText("When Steel sink is needed")).toHaveFocus();
   },
 };
 
@@ -207,19 +362,21 @@ const paste = (cell: HTMLElement, text: string) => {
 /** Cells from a spreadsheet fill those from here on. A locked one keeps its place. */
 export const Pasting: Story = {
   play: async ({ canvas, userEvent }) => {
-    const cell = (name: string) => canvas.getByRole("textbox", { name });
+    const cell = cellIn(canvas);
     await userEvent.click(cell("Name of Oak worktop"));
-    paste(cell("Name of Oak worktop"), '"Ash ""top"""\tm\t4\t200\n"Deep\nsink"\tpiece\t2\t999\r\n');
+    paste(
+      cell("Name of Oak worktop"),
+      '"Ash ""top"""\t4\t$1,200.00\t5%\n"Deep\nsink"\t2\t999\t0%\r\n',
+    );
     await waitFor(() => expect(cell('Name of Ash "top"')).toHaveFocus());
-    await expect(cell('Price of Ash "top"')).toHaveValue("200.00");
+    await expect(cell('Price of Ash "top"')).toHaveValue("1,200.00");
+    await expect(cell('Discount on Ash "top"')).toHaveValue("5");
     await expect(canvas.getByRole("status")).toHaveTextContent("7 cells pasted");
-    const sink = canvas.getAllByRole("row").at(-2);
-    await expect(sink).toHaveTextContent("280.00");
     // All of it is one step back, also from the cell it was pasted in.
     await userEvent.keyboard("{Control>}z{/Control}");
-    await expect(cell("Price of Oak worktop")).toHaveValue("310.00");
+    await expect(cell("Price of Oak worktop")).toHaveValue("1,310.00");
     await userEvent.keyboard("{Control>}{Shift>}z{/Shift}{/Control}");
-    await expect(cell('Price of Ash "top"')).toHaveValue("200.00");
+    await expect(cell('Price of Ash "top"')).toHaveValue("1,200.00");
     // One text is only pasted into the cell.
     await expect(paste(cell('Name of Ash "top"'), "Beech")).toBe(true);
   },
@@ -228,13 +385,13 @@ export const Pasting: Story = {
 /** A word is one step, not one for each letter. */
 export const Undo: Story = {
   play: async ({ canvas, userEvent }) => {
-    const unit = canvas.getByRole("textbox", { name: "Unit of Mixer tap" });
-    await userEvent.clear(unit);
-    await userEvent.type(unit, "box");
+    const name = canvas.getByRole("textbox", { name: "Section name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Bath");
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
-    await expect(unit).toHaveValue("piece");
+    await expect(name).toHaveValue("Kitchen");
     await expect(canvas.getByRole("button", { name: "Undo" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
-    await expect(unit).toHaveValue("box");
+    await expect(name).toHaveValue("Bath");
   },
 };

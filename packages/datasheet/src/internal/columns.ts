@@ -8,6 +8,8 @@ export interface SheetColumn {
   main?: boolean;
   /** Numbers line up at the end. */
   numeric?: boolean;
+  /** For boxes to tick. */
+  centered?: boolean;
   /** Stays in place at this side while the rest scrolls. */
   pinned?: "start" | "end";
   /** Always as wide as it is. */

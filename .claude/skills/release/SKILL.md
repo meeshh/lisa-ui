@@ -9,7 +9,7 @@ Each package has its own version. It is in the git tags, `@lisa-ui/react@0.1.0`;
 
 **Only the owner releases**, and publishing can't be taken back. Never start the workflow without "Only show", and never run `nx release publish` without `--dry-run`.
 
-1. The owner presses **Ship** in Lisa, which merges the cards in Done and runs the Release workflow. Or GitHub → Actions → Release → Run workflow, on `main`, which also has the major version and "Only show what would be published".
+1. The owner presses **Ship** in Lisa, which merges the cards in Done and runs the Release workflow. Or GitHub → Actions → Release → Run workflow, on `main`, which also has the major version and "Only show what would be published". Ship fails at "Land cards one by one: Nothing in Done to land" when Done is empty (the cards were merged already or never moved there). That is Lisa's check, not a bug here: run the Release workflow from GitHub instead.
 2. **Which packages:** those whose published files changed since their last version. Stories, READMEs and `tsconfig` don't count.
 3. **Which version**, by Nx from the commits that touch the package:
 

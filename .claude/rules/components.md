@@ -25,6 +25,7 @@ paths:
 ## Choices
 
 - `Switch` works at once; a `Checkbox` waits until its form is saved. `SegmentedControl` is one of about five at most, more are a `Select`. `ToggleChips` is any number of a few. `Slider` is for about right, `NumberInput` for exact.
+- `FilterTabs` looks like a `TabList` and filters one list, such as by status. They are radios, without panels; where each choice has a panel of its own, use `Tabs`.
 - `Choice` in `internal/choice.tsx` has the words beside a small control, and gives it its name and explanation.
 - What Base UI moves with arrows or the pointer goes in `Directed` (`internal/direction.tsx`), or it goes the wrong way from right to left.
 

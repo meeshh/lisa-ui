@@ -31,6 +31,14 @@ paths:
 - `Tooltip` lets Escape through to what its control is in.
 - A story that opens something waits until it is gone before it ends, or axe finds what is just being taken away.
 
+## The frame of an app
+
+- **`AppShell`** has the `menu` (`AppMenu`), the page and a `panel` (`SidePanel`). It goes by its own width, as `@6xl/shell:`, and fills the window. The page is a `DrawerArea`, so its drawers leave the menu and the panel in use. The app keeps what is open and how wide the panel is, and routing stays there: a link takes the router's by `render`, and `aria-current="page"` says which one is open.
+- The keyboard goes into the panel when it opens, and to the page (`ShellPage`) when it closes or a link in the menu was followed. A panel that covers the page takes it out of use.
+- **`ResizeHandle`** stands in the part it changes, which is `relative`. Its arrows go where they point, also from right to left.
+- **`ScrollArea`** for what scrolls in the frame: its bar floats and takes no room. Its props go on to what scrolls, and `className` to the whole. What is in it is measured, so it is never the element that scrolls that lays it out: `contentClassName` does.
+- **`SplitPage`** is as high as the page around it (`100cqh`). `RecordBar` stands under a `PageHeader`, for what goes for the whole page.
+
 ## Keys
 
 - **`Shortcuts`** goes around the app once and has the one listener. No component adds a `keydown` to the window. `useShortcuts` is for what the page does, `keyFor("n")` for a button, and `ShortcutSheet` lists what works now by itself.

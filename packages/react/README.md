@@ -30,4 +30,31 @@ import { TextInput } from "@lisa-ui/react/text-input";
 
 Data, routing and form state stay in the app. A button can be the link of your router: `<Button nativeButton={false} render={<Link to="/offers" />}>`.
 
+The frame of an app is there as well: a menu, the page, and a panel beside it.
+
+```tsx
+import { AppMenu, AppMenuGroup, AppMenuItem } from "@lisa-ui/react/app-menu";
+import { AppShell } from "@lisa-ui/react/app-shell";
+import { SidePanel } from "@lisa-ui/react/side-panel";
+
+<AppShell
+  menu={
+    <AppMenu brand="Cedar Lab" open={menuOpen} onOpenChange={setMenuOpen}>
+      <AppMenuGroup name="Work">
+        <AppMenuItem icon={<Users aria-hidden />} render={<Link to="/customers" />}>
+          Customers
+        </AppMenuItem>
+      </AppMenuGroup>
+    </AppMenu>
+  }
+  panel={
+    <SidePanel open={panelOpen} onOpenChange={setPanelOpen} title="Messages">
+      …
+    </SidePanel>
+  }
+>
+  <Outlet />
+</AppShell>;
+```
+
 [Everything about lisa-ui](https://github.com/meeshh/lisa-ui)

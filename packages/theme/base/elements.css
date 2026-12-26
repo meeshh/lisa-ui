@@ -24,8 +24,8 @@
     flex-shrink: 0;
     place-content: center;
     appearance: none;
-    border: 1px solid color-mix(in oklch, var(--soft) 80%, var(--surface));
-    border-radius: 4px;
+    border: 1px solid var(--field);
+    border-radius: var(--radius-sm);
     background: var(--surface);
     transition:
       background-color 120ms,
@@ -39,7 +39,7 @@
       visibility: hidden;
     }
     &:hover:not(:disabled) {
-      border-color: var(--primary);
+      border-color: var(--soft);
     }
     &:is(:checked, [type="checkbox"]:indeterminate) {
       border-color: var(--primary);

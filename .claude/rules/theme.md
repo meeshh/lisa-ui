@@ -16,6 +16,7 @@ CSS only, for the app's own Tailwind: imported after `tailwindcss`, in CSS and n
 | `theme.css` | The base with `teal`, the default |
 
 - Components use the tokens (`bg-surface`, `text-soft`), never a palette, a colour of Tailwind's or a hex value. They never ask which theme it is.
+- One line for one job, in every package: `border-line` around what holds something (panels, dialogs, menus, tooltips) and between rows; `border-field` around what can be pressed or filled in, `hover:border-soft` when it is pointed at, `border-primary` when it is chosen or has the keyboard. No line is mixed in a component. Corners are `rounded-sm` to `rounded-xl` or `rounded-full`, and what lies behind something in front is `bg-backdrop`.
 - Something new goes into the file of its part in `base/`. Another part is another file, imported in `base.css`.
 - `accent-*` are categories without a meaning here. The app says that green is a product.
 - A new shadow name is added to `base/shadows.css` and to `cn.tsx`, or `cn` can't tell that two of them exclude each other.
@@ -25,6 +26,6 @@ CSS only, for the app's own Tailwind: imported after `tailwindcss`, in CSS and n
 
 1. A palette, if none of them fits: `palettes/<name>.css`, from 50 to 950.
 2. `themes/<name>.css`, copied from `slate.css`: chosen with `data-theme="<name>"` on `<html>`, always with light and dark. Set **every** token in both, or a colour of another theme shows through.
-3. It is in Storybook's Theme menu by itself, and the tests run the stories tagged `themes` in it. As text a colour needs a contrast of 4.5 on `canvas`, `surface`, `raised` and its own tint, an accent 3.
+3. It is in Storybook's Theme menu by itself, and the tests run the stories tagged `themes` in it. As text a colour needs a contrast of 4.5 on `canvas`, `surface`, `raised` and its own tint, an accent 3. `field` needs 3 on `surface` and `canvas`; `line` stays faint.
 
 A theme is colours only: spacing, type and corners are the base's. An app can set those variables as well, after the import.

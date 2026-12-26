@@ -19,8 +19,8 @@ const Track = ({ onCheckedChange, className, ...props }: Omit<SwitchProps, "labe
   <Base.Root
     onCheckedChange={(checked) => onCheckedChange(checked)}
     className={cn(
-      "group/switch relative inline-flex h-[20px] w-[36px] shrink-0 cursor-pointer items-center rounded-full border border-[color-mix(in_oklch,var(--soft)_80%,var(--surface))] bg-surface p-[2px] transition-colors hover:border-primary",
-      "data-checked:border-primary data-checked:bg-primary data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:border-soft forced-colors:data-checked:bg-[Highlight]",
+      "group/switch relative inline-flex h-[20px] w-[36px] shrink-0 cursor-pointer items-center rounded-full border border-field bg-surface p-[2px] transition-colors hover:border-soft",
+      "data-checked:border-primary data-checked:bg-primary data-checked:hover:border-primary data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:border-field forced-colors:data-checked:bg-[Highlight]",
       // Fingers get more than there is to see.
       "pointer-coarse:before:absolute pointer-coarse:before:-inset-x-0.5 pointer-coarse:before:-inset-y-[11px]",
       className,

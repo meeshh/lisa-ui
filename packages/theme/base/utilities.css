@@ -2,7 +2,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
-  box-shadow: 0 1px 2px rgb(13 32 36 / 0.04);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 25%, transparent);
 }
 
 /* For a row that scrolls sideways where a bar would be as high as what is in it. */

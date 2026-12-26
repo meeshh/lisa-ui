@@ -2,12 +2,14 @@
  * The names components use for colours, and what each is for. A theme gives them their values.
  * - frame, canvas, surface, raised: around the page, the page, what lies on it, what stands out there.
  * - ink, soft: text, and text that matters less. `soft` is never used with an opacity.
- * - line, field: `line` only divides; `field` is around what can be filled in or pressed.
+ * - line, field: `line` only divides, and is around what holds something: a panel, a dialog, a menu,
+ *   a tooltip. `field` is around what can be filled in or pressed, and has a contrast of 3 there.
  * - primary: what you can act on. Links, focus, selection and the next step.
  * - secondary: what is under way and needs nobody.
  * - tertiary: what is new.
  * - on-fill: text on a full colour.
  * - success, warning, danger: how something ended, needs care, or went wrong.
+ * - backdrop: over the page while something is in front of it. The same in every theme.
  * - accent-*: categories. The app decides what each stands for.
  * Colours can look alike to somebody who is colour blind, so none stands alone without an icon or a
  * word.
@@ -28,6 +30,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-backdrop: rgb(0 0 0 / 0.45);
   --color-accent-green: var(--accent-green);
   --color-accent-orange: var(--accent-orange);
   --color-accent-blue: var(--accent-blue);

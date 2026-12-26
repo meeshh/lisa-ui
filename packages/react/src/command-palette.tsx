@@ -238,10 +238,10 @@ export function CommandPalette<T>({ open, onOpenChange, ...props }: CommandPalet
   return (
     <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]" />
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-backdrop backdrop-blur-[2px]" />
         <Dialog.Popup
           initialFocus={field}
-          className="fixed top-[max(0.75rem,10dvh)] left-1/2 z-50 flex max-h-[80dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-field bg-surface text-ink shadow-palette outline-none"
+          className="fixed top-[max(0.75rem,10dvh)] left-1/2 z-50 flex max-h-[80dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-palette outline-none"
         >
           <Content {...props} field={field} />
         </Dialog.Popup>

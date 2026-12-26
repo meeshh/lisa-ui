@@ -192,7 +192,7 @@ function Panel({
             ref={shade}
             aria-hidden
             onClick={close}
-            className="absolute inset-0 animate-fade-in bg-black/40"
+            className="absolute inset-0 animate-fade-in bg-backdrop"
           />
           <BaseDialog.Popup
             ref={panel}

@@ -10,7 +10,7 @@ CSS only, for the app's own Tailwind: imported after `tailwindcss`, in CSS and n
 
 | Where | What |
 | --- | --- |
-| `base/` | What no theme changes, a file for each part: `colors` (the names, and what each is for), `spacing`, `type`, `corners`, `shadows`, `motion`, `elements`, `media` (the `dark:` variant, widths, fingers, less motion), `utilities` |
+| `base/` | What no theme changes, a file for each part: `colors` (the names, and what each is for), `charts` (what lines and bars are drawn in), `spacing`, `type`, `corners`, `shadows`, `motion`, `elements`, `media` (the `dark:` variant, widths, fingers, less motion), `utilities` |
 | `palettes/` | Scales of greys, `--slate-100`, without a meaning |
 | `brands/` | Primary, secondary and tertiary in a bright colour, for the greys of any theme: `data-brand="blue"` |
 | `themes/` | One palette turned into tokens, `--canvas: var(--slate-100)` |

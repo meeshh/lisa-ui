@@ -22,6 +22,12 @@ paths:
 - `FieldGroup` puts fields in one frame with lines between them; `Fill` lets them run to the edges of a panel.
 - A focus ring lies on the lines around a control, never beside them.
 
+## Choices
+
+- `Switch` works at once; a `Checkbox` waits until its form is saved. `SegmentedControl` is one of about five at most, more are a `Select`. `ToggleChips` is any number of a few. `Slider` is for about right, `NumberInput` for exact.
+- `Choice` in `internal/choice.tsx` has the words beside a small control, and gives it its name and explanation.
+- What Base UI moves with arrows or the pointer goes in `Directed` (`internal/direction.tsx`), or it goes the wrong way from right to left.
+
 ## What opens
 
 - `open` with `onOpenChange`, always. The app decides when it is open, and what a button in it does.

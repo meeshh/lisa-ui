@@ -68,6 +68,10 @@ export interface DrawerProps {
   closeLabel?: string;
   /** A `DrawerBody` and `DrawerActions`, in a `DrawerForm` when there is something to send. */
   children: ReactNode;
+  /** For the drawer itself. */
+  className?: string;
+  /** For what lies over the page behind it. */
+  backdropClassName?: string;
 }
 
 const LEAVING = {
@@ -136,6 +140,8 @@ function Panel({
   wide = false,
   closeLabel = "Close",
   children,
+  className,
+  backdropClassName,
 }: Omit<DrawerProps, "open"> & { area: Area | null }) {
   const layer = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
@@ -183,7 +189,7 @@ function Panel({
         <div
           ref={layer}
           className={cn(
-            "inset-0 z-30 flex overflow-clip rounded-[inherit]",
+            "inset-0 z-(--layer-drawer,30) flex overflow-clip rounded-[inherit]",
             area ? "absolute" : "fixed",
             side === "end" && "justify-end",
           )}
@@ -192,7 +198,7 @@ function Panel({
             ref={shade}
             aria-hidden
             onClick={close}
-            className="absolute inset-0 animate-fade-in bg-backdrop"
+            className={cn("absolute inset-0 animate-fade-in bg-backdrop", backdropClassName)}
           />
           <BaseDialog.Popup
             ref={panel}
@@ -207,6 +213,7 @@ function Panel({
                 ? "border-e [--away:-100%] rtl:[--away:100%]"
                 : "border-s [--away:100%] rtl:[--away:-100%]",
               wide ? "max-w-2xl" : "max-w-lg",
+              className,
             )}
           >
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-3">

@@ -271,7 +271,7 @@ export const ShortcutHint = () => {
   return (
     <div role="status">
       {next.length ? (
-        <div className="fixed bottom-4 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap gap-x-4 gap-y-2 rounded-lg border border-line bg-surface px-4 py-3 text-ink shadow-popup">
+        <div className="fixed bottom-4 left-1/2 z-(--layer-toast,50) flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap gap-x-4 gap-y-2 rounded-lg border border-line bg-surface px-4 py-3 text-ink shadow-popup">
           {next.map(({ keys, name }) => (
             <span key={keys} className="flex items-center gap-1.5">
               <Kbd keys={keys.split(" ")[1] ?? ""} /> {name}

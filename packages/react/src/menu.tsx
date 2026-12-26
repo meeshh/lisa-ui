@@ -14,22 +14,36 @@ export interface MenuProps {
   returnTo?: () => HTMLElement | null | undefined;
   /** `MenuItem`s. */
   children: ReactNode;
+  /** For what opens. */
+  className?: string;
 }
 /** What can be done with something, behind one button. */
-export const Menu = ({ trigger, align = "end", returnTo, children, ...props }: MenuProps) => {
+export const Menu = ({
+  trigger,
+  align = "end",
+  returnTo,
+  children,
+  className,
+  ...props
+}: MenuProps) => {
   const button = useRef<HTMLButtonElement>(null);
   return (
     <BaseMenu.Root {...props}>
       <BaseMenu.Trigger ref={button} render={trigger} />
       <BaseMenu.Portal>
-        <BaseMenu.Positioner align={align} sideOffset={4} collisionPadding={8} className="z-50">
+        <BaseMenu.Positioner
+          align={align}
+          sideOffset={4}
+          collisionPadding={8}
+          className="z-(--layer-popup,50)"
+        >
           <BaseMenu.Popup
             // Behind a drawer that was opened from here the button is out of use, and the drawer has
             // the keyboard.
             finalFocus={() =>
               button.current?.closest("[inert]") ? false : (returnTo?.() ?? button.current)
             }
-            className={cn(POPUP, "min-w-48 p-1")}
+            className={cn(POPUP, "min-w-48 p-1", className)}
           >
             {children}
           </BaseMenu.Popup>

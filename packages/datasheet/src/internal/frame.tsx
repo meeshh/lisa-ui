@@ -32,7 +32,13 @@ export const Slot = ({ children, id }: { children: ReactNode; id?: string | unde
 const Message = ({ at, children }: { at: RefObject<Element | null>; children: string }) => (
   <Tooltip.Root open>
     <Tooltip.Portal>
-      <Tooltip.Positioner anchor={at} side="bottom" align="start" sideOffset={4} className="z-60">
+      <Tooltip.Positioner
+        anchor={at}
+        side="bottom"
+        align="start"
+        sideOffset={4}
+        className="z-(--layer-tooltip,60)"
+      >
         <Tooltip.Popup
           aria-hidden
           className="max-w-64 rounded-md border border-danger bg-surface px-2 py-1 text-[0.9em] text-danger shadow-popup"

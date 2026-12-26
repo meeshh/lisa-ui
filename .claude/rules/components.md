@@ -45,7 +45,10 @@ paths:
 - `open` with `onOpenChange`, always. The app decides when it is open, and what a button in it does.
 - `Drawer` for forms, `Dialog` for a short answer, `ConfirmDialog` for a question before something happens, `Popover` for more about something, `Menu` for what can be done.
 - **`Drawer`** lies over the `DrawerArea` around it, whose page is `inert` meanwhile, and what is beside that stays in use. It slides out by itself after React took it away (`leave`), so an app may also just stop showing it. Its five behaviours, to try after a change: starts in the first field, Escape leaves a field first, beside it stays in use, a question over it goes first, and the keyboard goes back to where it was opened, a menu's button too.
-- Focus starts in the first field, else on the dialog itself, never on Close.
+- **Which lies over which** is `z-(--layer-…,50)`: `drawer`, `dialog`, `palette`, `popup` (menus, lists, popovers), `tooltip` and `toast`. The number is ours, and an app with layers of its own sets the variable on `:root`. Nothing that floats over the page gets a plain `z-50`. A popup also opens in a dialog, so its layer is the higher one.
+- **Its look** is the caller's by `className`, and `backdropClassName` for what is behind it. Where `className` is the control's, the list has `popupClassName`. An app with a header of its own takes `DialogFrame`.
+- **Why it closes** is the second value of `onOpenChange` in dialogs, the palette and popovers. An app that has its own keys can `cancel()` an Escape and let it go on with `allowPropagation()`.
+- Focus starts in what took it by itself (`autoFocus`, not in a drawer), else in the first field, else on the dialog itself, never on Close.
 - `Tooltip` lets Escape through to what its control is in.
 
 ## The frame of an app

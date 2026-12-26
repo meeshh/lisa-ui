@@ -129,7 +129,7 @@ export function DateInput({
           align="end"
           sideOffset={4}
           collisionPadding={8}
-          className="z-50"
+          className="z-(--layer-popup,50)"
         >
           <Popover.Popup
             ref={calendar}

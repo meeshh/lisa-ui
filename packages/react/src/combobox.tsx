@@ -33,6 +33,8 @@ export interface ComboboxProps<T> {
   "aria-label"?: string;
   inputRef?: Ref<HTMLInputElement>;
   className?: string;
+  /** For the list; `className` is the field's. */
+  popupClassName?: string;
 }
 
 /** Type to search, arrows and Enter to pick. */
@@ -54,6 +56,7 @@ export function Combobox<T>({
   disabled = false,
   inputRef,
   className,
+  popupClassName,
   ...props
 }: ComboboxProps<T>) {
   const { control, className: look } = useControl();
@@ -115,9 +118,18 @@ export function Combobox<T>({
         className={cn(look, className)}
       />
       <Autocomplete.Portal>
-        <Autocomplete.Positioner align="start" sideOffset={4} collisionPadding={8} className="z-50">
+        <Autocomplete.Positioner
+          align="start"
+          sideOffset={4}
+          collisionPadding={8}
+          className="z-(--layer-popup,50)"
+        >
           <Autocomplete.Popup
-            className={cn(POPUP, "w-(--anchor-width) min-w-72 overflow-hidden text-ink")}
+            className={cn(
+              POPUP,
+              "w-(--anchor-width) min-w-72 overflow-hidden text-ink",
+              popupClassName,
+            )}
           >
             <Autocomplete.List className="max-h-80 overflow-y-auto p-1 empty:hidden">
               {(item: T) => (

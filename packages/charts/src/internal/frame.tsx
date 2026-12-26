@@ -7,7 +7,10 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
   useCallback,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { type ChartColor, colorAt } from "./color.ts";
@@ -60,6 +63,12 @@ interface Text {
   /** From the start of the plot, or from its top. */
   at: number;
 }
+/** What the tooltip leaves free where there is room: across the plot from its start (x), or down from its top (y). */
+export interface TipRoom {
+  axis: "x" | "y";
+  from: number;
+  to: number;
+}
 /** Where everything goes at one width. Marks count from the left, also from right to left. */
 export interface Layout {
   height: number;
@@ -69,8 +78,8 @@ export interface Layout {
   /** Straight on the plot: values at bars, names of guides. */
   notes: readonly { key: string; text: string; x: number; y: number; place: keyof typeof PLACES }[];
   indexAt: (x: number, y: number) => number;
-  /** Where the tooltip goes. */
-  tip: (at: number) => CSSProperties;
+  /** The stretch the tooltip leaves free. */
+  tip: (at: number) => TipRoom;
   marks: ReactNode;
 }
 export interface Seen {
@@ -200,10 +209,13 @@ interface TipProps extends Written {
   at: number;
   line: boolean;
   style: CSSProperties;
+  ref: Ref<HTMLDivElement>;
 }
-const Tip = ({ at, line, style, labels, series, guides, write }: TipProps) => (
+const Tip = ({ at, line, style, ref, labels, series, guides, write }: TipProps) => (
   <div
-    className="absolute z-10 w-max max-w-56 rounded-md border border-line bg-surface px-3 py-2 text-ink shadow-popup"
+    ref={ref}
+    data-tip
+    className="absolute z-10 w-max max-w-[min(14rem,100%)] rounded-md border border-line bg-surface px-3 py-2 text-ink shadow-popup"
     style={style}
   >
     <p className="mb-1 truncate text-soft">
@@ -238,6 +250,32 @@ const footStyle = ({ text, at }: Text, width: number): [string, CSSProperties] =
   return ["-translate-x-1/2 rtl:translate-x-1/2", { insetInlineStart: at }];
 };
 
+const GAP = 4;
+const clamp = (value: number, max: number) => Math.min(Math.max(0, value), Math.max(0, max));
+/** Along one axis: on the side of the free stretch with more room if it fits there, else as near as it can. */
+const placeAlong = ({ from, to }: TipRoom, size: number, length: number) => {
+  const before = from - GAP;
+  const after = length - to - GAP;
+  const room = Math.max(before, after);
+  if (size <= room) return after >= before ? to + GAP : from - GAP - size;
+  return clamp((from + to) / 2 - size / 2, length - size);
+};
+/** Puts the tooltip beside the stretch it leaves free, and inside the plot. */
+const placeTip = (
+  room: TipRoom,
+  size: { w: number; h: number },
+  width: number,
+  height: number,
+): CSSProperties =>
+  room.axis === "x"
+    ? {
+        insetInlineStart: placeAlong(room, size.w, width),
+        top: 4,
+        // Where neither side is wide enough, it gets narrower (its words are cut) rather than lie on the marks.
+        maxWidth: `min(14rem, ${Math.max(0, Math.floor(Math.max(room.from - GAP, width - room.to - GAP)))}px)`,
+      }
+    : { insetInlineStart: clamp(8, width - size.w), top: placeAlong(room, size.h, height) };
+
 interface PlotProps extends Written {
   line: boolean;
   keys: string;
@@ -249,8 +287,17 @@ const Plot = ({ line, keys, only, layout, ...written }: PlotProps) => {
   const [ref, width] = useWidth();
   const [pointed, setPointed] = useState<number | null>(null);
   const [said, setSaid] = useState("");
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const last = labels.length - 1;
   const at = pointed === null || last < 0 ? null : Math.min(pointed, last);
+  // Without a list of what it depends on: its words, and so its size, may change on any draw.
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (!tip) return;
+    const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+    setSize((now) => (now.w === w && now.h === h ? now : { w, h }));
+  });
   const { height, side, foot, notes, indexAt, tip, marks } = layout({
     width,
     at,
@@ -332,7 +379,13 @@ const Plot = ({ line, keys, only, layout, ...written }: PlotProps) => {
             ))}
             {at === null ? null : (
               <div className="pointer-events-none">
-                <Tip {...written} at={at} line={line} style={tip(at)} />
+                <Tip
+                  {...written}
+                  ref={tipRef}
+                  at={at}
+                  line={line}
+                  style={placeTip(tip(at), size, width, height)}
+                />
               </div>
             )}
           </div>

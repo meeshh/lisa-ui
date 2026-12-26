@@ -18,6 +18,7 @@ export const buttonVariants = variants(
         primary:
           "bg-primary text-on-fill shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-primary/90",
         secondary: "border border-field bg-surface hover:bg-raised",
+        neutral: "bg-raised text-ink hover:bg-[color-mix(in_oklch,var(--ink)_10%,var(--raised))]",
         ghost: "text-soft hover:bg-raised hover:text-ink",
         danger: "bg-danger text-on-fill hover:bg-danger/90",
       },

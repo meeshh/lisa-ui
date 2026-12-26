@@ -32,10 +32,10 @@ export interface BulkBarProps {
   /** How many are selected, or how far the action is. Read out when it changes. */
   status: ReactNode;
   onClear: () => void;
-  /** Something is running: nothing else can start. */
+  /** Something is running: its buttons are disabled, and a spinner takes the place of the one that selects nothing. */
   busy?: boolean;
   labels?: { bar: string; clear: string };
-  /** What can be done with all of them: buttons. */
+  /** What can be done with all of them: buttons, `neutral` ones to keep the bar calm. */
   children: ReactNode;
 }
 const LABELS = { bar: "Actions for what is selected", clear: "Select nothing" };
@@ -52,14 +52,16 @@ export const BulkBar = ({
 }: BulkBarProps) => (
   <section
     aria-label={labels.bar}
-    className="sticky bottom-6 z-20 mt-auto flex w-max max-w-[calc(100%-2rem)] animate-fade-in flex-wrap items-center gap-x-2 gap-y-1.5 self-center rounded-xl border border-field bg-surface py-2 ps-4 pe-2 shadow-bar"
+    className="sticky bottom-6 z-20 mt-auto flex w-max max-w-[calc(100%-2rem)] animate-fade-in flex-wrap items-center gap-x-2 gap-y-1.5 self-center rounded-xl border border-line bg-surface py-2 ps-4 pe-2 shadow-bar"
   >
     <span role="status" className="me-auto pe-3 font-medium tabular-nums">
       {status}
     </span>
-    {children}
-    <IconButton label={labels.clear} disabled={busy} onClick={onClear}>
-      <X aria-hidden />
+    <fieldset disabled={busy} className="contents">
+      {children}
+    </fieldset>
+    <IconButton label={labels.clear} busy={busy} onClick={onClear}>
+      {busy ? null : <X aria-hidden />}
     </IconButton>
   </section>
 );

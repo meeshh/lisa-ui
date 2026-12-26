@@ -33,6 +33,7 @@ export const Variants: Story = {
     <div className="flex flex-wrap gap-2">
       <Button variant="primary">Primary</Button>
       <Button>Secondary</Button>
+      <Button variant="neutral">Neutral</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="danger">Danger</Button>
       <Button size="small">Small</Button>

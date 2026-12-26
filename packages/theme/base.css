@@ -8,6 +8,7 @@
 @import "./base/corners.css";
 @import "./base/shadows.css";
 @import "./base/motion.css";
+@import "./base/scrollbars.css";
 @import "./base/elements.css";
 @import "./base/media.css";
 @import "./base/utilities.css";

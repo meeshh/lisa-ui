@@ -51,6 +51,7 @@ export const BulkBar = ({
   children,
 }: BulkBarProps) => (
   <section
+    data-bulk-bar=""
     aria-label={labels.bar}
     className="sticky bottom-6 z-20 mt-auto flex w-max max-w-[calc(100%-2rem)] animate-fade-in flex-wrap items-center gap-x-2 gap-y-1.5 self-center rounded-xl border border-line bg-surface py-2 ps-4 pe-2 shadow-bar"
   >

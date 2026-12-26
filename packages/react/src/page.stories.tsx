@@ -32,6 +32,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const canvasPanels = (...inside: HTMLElement[]) =>
+  inside.map((one) => one.closest(".panel")?.getBoundingClientRect());
+
 const History = () => (
   <Panel title="History">
     <ActivityList>
@@ -58,6 +61,20 @@ const Sums = () => (
     </SumList>
   </Panel>
 );
+/** In a `Stack`, such as a table with what it comes to beside it. */
+export const WithTotals: Story = {
+  render: () => (
+    <Stack>
+      <Split flush aside={<Sums />}>
+        <Panel title="Items">Microscopes, a burner and a set of flasks.</Panel>
+      </Split>
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    const [items, sums] = canvasPanels(canvas.getByText("Items"), canvas.getByText("Total"));
+    await expect(items?.top).toBe(sums?.top);
+  },
+};
 export const WholePage: Story = {
   tags: ["themes"],
   render: () => {

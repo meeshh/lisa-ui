@@ -9,6 +9,7 @@ Accessible React components, a Tailwind CSS 4 theme and small utilities.
 | `@lisa-ui/datagrid`  | Parts for lists of records. Bring your own table logic, such as TanStack Table.   |
 | `@lisa-ui/datasheet` | A table to work in: rows in rows, cells to type in, pinned and resizable columns. |
 | `@lisa-ui/charts`    | Bar, line, area and donut charts, and sparklines.                                 |
+| `@lisa-ui/chat`      | The parts of a conversation with an assistant.                                    |
 | `@lisa-ui/utils`     | Small pure functions.                                                             |
 
 ## Use

@@ -26,6 +26,7 @@ const preview: Preview = {
           "Datagrid",
           "Datasheet",
           "Charts",
+          "Chat",
           "Keyboard",
         ],
       },

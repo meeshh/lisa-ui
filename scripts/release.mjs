@@ -5,7 +5,7 @@
 //   node scripts/release.mjs first 0.1.0 <package…>   the same for packages npm doesn't have yet
 //   node scripts/release.mjs tag    after publishing: the tags and the releases on GitHub
 import { execFileSync } from "node:child_process";
-import { appendFileSync, globSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { releaseVersion } from "nx/release";
 
@@ -100,6 +100,8 @@ const settle = (next) => {
       tag: `${one.name}@${next.get(one.name)}`,
       notes: notesOf(one, next),
     }));
+  // A fresh checkout doesn't have the folder yet.
+  mkdirSync(".nx", { recursive: true });
   writeFileSync(PLAN, JSON.stringify(plan));
   return plan;
 };

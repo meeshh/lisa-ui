@@ -27,4 +27,4 @@ The title of a pull request becomes the commit, so it decides the version. See w
 
 ## A package's first version
 
-npm only lets a workflow publish a package that exists. The owner, signed in with `npm login`, runs `bash scripts/first-release.sh X.Y.Z` once: it publishes what npm doesn't have yet and adds the trusted publisher (this repository, `release.yml`, environment `npm`). With `--rehearse` it publishes nothing. A new package goes in its list.
+npm only lets a workflow publish a package that exists. The owner, signed in with `npm login`, runs `bash scripts/first-release.sh X.Y.Z <package>` once: it publishes those named, such as `charts`, and adds the trusted publisher (this repository, `release.yml`, environment `npm`). With `--rehearse` it publishes nothing. A new package goes in its list.

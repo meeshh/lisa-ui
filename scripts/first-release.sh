@@ -2,18 +2,23 @@
 # Publishes packages that npm doesn't have yet, from the owner's computer, and lets release.yml
 # publish them from then on. npm only lets a workflow publish a package that exists.
 #
-#   bash scripts/first-release.sh 0.1.0             publishes
-#   bash scripts/first-release.sh 0.1.0 --rehearse  shows what would be published
+#   bash scripts/first-release.sh 0.1.0 charts             publishes that one, or several
+#   bash scripts/first-release.sh 0.1.0 charts --rehearse  shows what would be published
+#   bash scripts/first-release.sh 0.1.0 all                every package npm doesn't have
 #
 # Can be run again when it stopped halfway: what is done is left out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version=${1:-}
-rehearse=${2:-}
+rehearse=
+wanted=()
+for word in "${@:2}"; do
+  if [ "$word" = --rehearse ]; then rehearse=$word; else wanted+=("$word"); fi
+done
 repo=meeshh/lisa-ui
 # Each after those it needs.
-packages=(theme utils react datagrid datasheet charts chat)
+known=(theme utils react datagrid datasheet charts chat)
 
 stop() {
   echo "$1" >&2
@@ -22,7 +27,15 @@ stop() {
 on_npm() { [ "$(npm view "$1" version 2>/dev/null)" != "" ]; }
 
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || stop "Which version? Such as 0.1.0"
-[[ $rehearse == "" || $rehearse == --rehearse ]] || stop "I don't know $rehearse"
+[ ${#wanted[@]} -gt 0 ] || stop "Which packages? Some of: ${known[*]}, or all"
+[ "${wanted[*]}" != all ] || wanted=("${known[@]}")
+for package in "${wanted[@]}"; do
+  [[ " ${known[*]} " == *" $package "* ]] || stop "I don't know the package $package. There are: ${known[*]}"
+done
+packages=()
+for package in "${known[@]}"; do
+  if [[ " ${wanted[*]} " == *" $package "* ]]; then packages+=("$package"); fi
+done
 [ -z "$(git status --porcelain)" ] || stop "There are changes that aren't committed."
 if [ -z "$rehearse" ]; then
   git fetch -q --tags origin main
@@ -40,7 +53,7 @@ done
 tagged() { [ -n "$(git tag --list "@lisa-ui/$1@*")" ]; }
 untagged=()
 for package in "${packages[@]}"; do tagged "$package" || untagged+=("@lisa-ui/$package"); done
-[ ${#untagged[@]} -gt 0 ] || stop "Every package has a version. The next ones: Release on GitHub."
+[ ${#untagged[@]} -gt 0 ] || stop "Each of them has a version. The next ones: Release on GitHub."
 node scripts/release.mjs first "$version" "${untagged[@]}"
 pnpm build
 pnpm check:packages

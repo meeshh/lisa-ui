@@ -45,6 +45,11 @@ paths:
 - **`ScrollArea`** for what scrolls in the frame: its bar floats and takes no room. Its props go on to what scrolls, and `className` to the whole. What is in it is measured, so it is never the element that scrolls that lays it out: `contentClassName` does.
 - **`SplitPage`** is as high as the page around it (`100cqh`). `RecordBar` stands under a `PageHeader`, for what goes for the whole page.
 
+## Messages
+
+- `EmptyState` where a list has nothing in it, `PageMessage` in the middle of a page or window, and `ErrorMessage` for what stopped working, which is read out at once.
+- **`ErrorBoundary`** goes around a part, a page or the app. It tells the app (`onError`) and draws again with `retry` or once `resetKey` changes. The library reports nothing itself, and shows details only when the app gives them.
+
 ## Keys
 
 - **`Shortcuts`** goes around the app once and has the one listener. No component adds a `keydown` to the window. `useShortcuts` is for what the page does, `keyFor("n")` for a button, and `ShortcutSheet` lists what works now by itself.

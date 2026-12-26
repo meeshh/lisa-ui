@@ -55,7 +55,7 @@ export function AppShell({
                 // The skip link, the menu and a panel put the keyboard here; it is no stop of its own.
                 tabIndex={-1}
                 className="flex-1 bg-canvas [&>main]:@container-size [&>main]:outline-none @6xl/shell:rounded-xl"
-                contentClassName="pb-6"
+                contentClassName="flex min-h-full flex-col pb-6"
               >
                 {children}
               </ScrollArea>

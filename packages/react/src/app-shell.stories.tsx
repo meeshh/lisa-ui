@@ -16,6 +16,7 @@ import { AppMenu, AppMenuGroup, AppMenuItem, AppMenuLink } from "./app-menu.tsx"
 import { AppShell } from "./app-shell.tsx";
 import { Badge } from "./badge.tsx";
 import { Button } from "./button.tsx";
+import { CountBadge } from "./count-badge.tsx";
 import { Drawer, DrawerBody } from "./drawer.tsx";
 import { FieldGroup } from "./field-group.tsx";
 import { FormControl } from "./form-control.tsx";
@@ -24,6 +25,7 @@ import { Kbd } from "./kbd.tsx";
 import { Split, Stack } from "./layout.tsx";
 import { ActivityItem, ActivityList, ItemList, ItemRow } from "./lists.tsx";
 import { PageHeader } from "./page-header.tsx";
+import { PageMessage } from "./page-message.tsx";
 import { Panel } from "./panel.tsx";
 import { RecordBar, RecordFact } from "./record-bar.tsx";
 import { ScrollArea } from "./scroll-area.tsx";
@@ -98,7 +100,11 @@ function App({
             </Button>
           }
           foot={
-            <AppMenuLink render={<button type="button" />} icon={<Bell aria-hidden />} after="3">
+            <AppMenuLink
+              render={<button type="button" />}
+              icon={<Bell aria-hidden />}
+              after={<CountBadge count={3} label="unread" />}
+            >
               Notifications
             </AppMenuLink>
           }
@@ -294,8 +300,33 @@ export const SidesThatScroll: Story = {
   play: async ({ canvas }) => {
     if (!isWide()) return;
     const main = canvas.getByRole("main");
-    await expect(main.scrollHeight).toBeLessThanOrEqual(Math.max(main.clientHeight, 504) + 40);
+    await expect(main.scrollHeight).toBe(main.clientHeight);
     const aside = canvas.getByRole("complementary");
     await expect(aside.scrollHeight).toBeGreaterThan(aside.clientHeight);
+  },
+};
+/** A message takes the height that is left, and stands in the middle of it. */
+export const NothingHere: Story = {
+  render: () => (
+    <App>
+      {(page) => (
+        <>
+          <PageHeader title={page} />
+          <PageMessage
+            level={2}
+            title="There is no page here"
+            actions={<Button variant="primary">Go to Today</Button>}
+          >
+            The address may be mistyped, or the page has moved.
+          </PageMessage>
+        </>
+      )}
+    </App>
+  ),
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole("main");
+    await expect(main.scrollHeight).toBe(main.clientHeight);
+    const title = canvas.getByRole("heading", { name: "There is no page here" });
+    await expect(title.getBoundingClientRect().top).toBeGreaterThan(main.clientHeight / 4);
   },
 };

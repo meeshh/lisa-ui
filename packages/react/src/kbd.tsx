@@ -27,7 +27,7 @@ const GLYPHS: Record<string, LucideIcon> = {
   "⌥": Option,
 };
 const Cap = ({ children }: { children: string }) => (
-  <span className="inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded border border-field bg-surface px-1 text-[0.85em] leading-none">
+  <span className="inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-sm border border-line bg-surface px-1 text-[0.85em] leading-none">
     {children.split(/([↑↓←→↵⌫⌘⇧⌥])/).map((part) => {
       const Glyph = GLYPHS[part];
       if (!Glyph) return part;

@@ -38,7 +38,7 @@ const Option = ({ option, iconOnly }: { option: Segment; iconOnly: boolean }) =>
       disabled={disabled}
       aria-label={iconOnly ? label : undefined}
       className={cn(
-        "relative flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-transparent px-2.5 whitespace-nowrap text-soft transition-colors hover:text-ink pointer-coarse:h-10 [&_svg]:size-4 [&_svg]:shrink-0",
+        "relative flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-transparent px-2.5 whitespace-nowrap text-soft transition-colors hover:text-ink pointer-coarse:h-10 [&_svg]:size-4 [&_svg]:shrink-0",
         "data-checked:border-field data-checked:bg-surface data-checked:font-medium data-checked:text-ink forced-colors:data-checked:border-[Highlight]",
         "data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:text-soft",
         iconOnly && "min-w-8 px-0 pointer-coarse:min-w-10",

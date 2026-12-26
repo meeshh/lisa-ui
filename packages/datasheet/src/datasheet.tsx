@@ -146,7 +146,7 @@ const Dragged = ({ drag, chip }: { drag: Drag; chip: RowTools["chip"] }) => (
       />
     ) : null}
     <div ref={chip} className="absolute top-0 left-0">
-      <span className="absolute start-3 top-3 block w-max max-w-64 truncate rounded-md border border-field bg-surface px-2 py-1 text-ink shadow-popup">
+      <span className="absolute start-3 top-3 block w-max max-w-64 truncate rounded-md border border-line bg-surface px-2 py-1 text-ink shadow-popup">
         {drag.what}
       </span>
     </div>

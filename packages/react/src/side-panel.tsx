@@ -163,7 +163,7 @@ export const SidePanelTab = ({ label, icon, hint, className, ...props }: SidePan
     {icon}
     <span
       aria-hidden
-      className="pointer-events-none absolute end-full top-1/2 me-2 flex -translate-y-1/2 items-center gap-2 rounded-md border border-field bg-surface px-2.5 py-1.5 whitespace-nowrap opacity-0 shadow-popup transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      className="pointer-events-none absolute end-full top-1/2 me-2 flex -translate-y-1/2 items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1.5 whitespace-nowrap opacity-0 shadow-popup transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
     >
       {label} {hint}
     </span>

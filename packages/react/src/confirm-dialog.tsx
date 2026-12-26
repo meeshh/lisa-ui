@@ -30,7 +30,7 @@ export const ConfirmDialog = ({
 }: ConfirmDialogProps) => (
   <AlertDialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
     <AlertDialog.Portal>
-      <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-black/50" />
+      <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-backdrop" />
       <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-md -translate-1/2 rounded-xl border border-line bg-surface p-5 text-ink shadow-dialog outline-none">
         <AlertDialog.Title className="text-base font-semibold">{title}</AlertDialog.Title>
         <AlertDialog.Description render={<div />} className="mt-1 mb-6 text-soft">

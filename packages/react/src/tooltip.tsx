@@ -26,7 +26,7 @@ export const Tooltip = ({ content, side = "bottom", children }: TooltipProps) =>
       <BaseTooltip.Trigger render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={4} collisionPadding={8} className="z-60">
-          <BaseTooltip.Popup className="max-w-64 rounded-md border border-field bg-surface px-2 py-1 text-[0.9em] text-ink shadow-popup">
+          <BaseTooltip.Popup className="max-w-64 rounded-md border border-line bg-surface px-2 py-1 text-[0.9em] text-ink shadow-popup">
             {content}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>

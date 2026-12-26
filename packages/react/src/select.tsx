@@ -74,7 +74,7 @@ export function Select({
           collisionPadding={8}
           className="z-50 outline-none"
         >
-          <BaseSelect.Popup className="flex max-h-[min(22rem,var(--available-height))] max-w-[min(28rem,calc(100vw-1rem))] min-w-[max(10rem,var(--anchor-width))] flex-col overflow-hidden rounded-lg border border-field bg-surface shadow-popup outline-none">
+          <BaseSelect.Popup className="flex max-h-[min(22rem,var(--available-height))] max-w-[min(28rem,calc(100vw-1rem))] min-w-[max(10rem,var(--anchor-width))] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-popup outline-none">
             <BaseSelect.ScrollUpArrow className={STEP}>
               <ChevronUp aria-hidden />
             </BaseSelect.ScrollUpArrow>

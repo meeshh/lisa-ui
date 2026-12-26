@@ -20,7 +20,7 @@ export const DistributionBar = ({ parts, className }: DistributionBarProps) => (
       value ? (
         <span
           key={key}
-          className={cn("min-w-1 rounded-[2px]", TONES[tone])}
+          className={cn("min-w-1 rounded-sm", TONES[tone])}
           style={{ flexGrow: value }}
         />
       ) : null,

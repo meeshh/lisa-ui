@@ -18,6 +18,16 @@
       opacity: 0;
     }
   }
+  /* Goes along a bar, from its start to its end. */
+  --animate-waiting: waiting 1.4s ease-in-out infinite;
+  @keyframes waiting {
+    from {
+      inset-inline-start: -40%;
+    }
+    to {
+      inset-inline-start: 100%;
+    }
+  }
   /* Beside the page, which makes room for it. `--panel` is its width. */
   --animate-panel-in: panel-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-panel-out: panel-out 200ms cubic-bezier(0.4, 0, 0.8, 0.4) forwards;

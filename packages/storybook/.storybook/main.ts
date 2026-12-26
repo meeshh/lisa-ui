@@ -14,6 +14,11 @@ const config: StorybookConfig = {
   viteFinal: (vite) => ({
     ...vite,
     plugins: [...(vite.plugins ?? []), tailwindcss()],
+    // All of it from the start: a part found while the tests run makes Vite reload, and they fail.
+    optimizeDeps: {
+      ...vite.optimizeDeps,
+      include: [...(vite.optimizeDeps?.include ?? []), "@base-ui/react/*"],
+    },
     // The packages' sources, so that a change shows at once and nothing has to be built first.
     resolve: {
       ...vite.resolve,

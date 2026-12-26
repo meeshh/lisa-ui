@@ -19,3 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 /** Searches once somebody stops typing. */
 export const Playground: Story = {};
+
+/** Shows the key that goes to it, until it is in use. The app listens for the key. */
+export const WithShortcut: Story = { args: { shortcut: "/" } };

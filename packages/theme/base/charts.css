@@ -1,0 +1,45 @@
+/*
+ * Colours for charts, the same in every theme: what a line or bar stands for, never text. Each has a
+ * contrast of 3 on every surface, so in light yellow is a gold. Which go side by side, also for
+ * somebody who is colour blind, is the order in `@lisa-ui/charts`.
+ */
+:root {
+  --chart-blue: #3b82f6;
+  --chart-royal: #2563eb;
+  --chart-teal: #0d9488;
+  --chart-emerald: #04a06e;
+  --chart-green: #05a249;
+  --chart-yellow: #a98900;
+  --chart-orange: #e56604;
+  --chart-red: #ef4444;
+  --chart-rose: #f43f5e;
+  --chart-pink: #ec4899;
+  --chart-purple: #7c3aed;
+}
+.dark,
+.frame {
+  --chart-blue: #3b82f6;
+  --chart-royal: #2b6af2;
+  --chart-teal: #0d9488;
+  --chart-emerald: #10b981;
+  --chart-green: #22c55e;
+  --chart-yellow: #facc15;
+  --chart-orange: #f97316;
+  --chart-red: #ef4444;
+  --chart-rose: #f43f5e;
+  --chart-pink: #ec4899;
+  --chart-purple: #8749fb;
+}
+@theme inline {
+  --color-chart-blue: var(--chart-blue);
+  --color-chart-royal: var(--chart-royal);
+  --color-chart-teal: var(--chart-teal);
+  --color-chart-emerald: var(--chart-emerald);
+  --color-chart-green: var(--chart-green);
+  --color-chart-yellow: var(--chart-yellow);
+  --color-chart-orange: var(--chart-orange);
+  --color-chart-red: var(--chart-red);
+  --color-chart-rose: var(--chart-rose);
+  --color-chart-pink: var(--chart-pink);
+  --color-chart-purple: var(--chart-purple);
+}

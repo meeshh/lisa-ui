@@ -13,7 +13,7 @@ version=${1:-}
 rehearse=${2:-}
 repo=meeshh/lisa-ui
 # Each after those it needs.
-packages=(theme utils react datagrid datasheet)
+packages=(theme utils react datagrid datasheet charts)
 
 stop() {
   echo "$1" >&2

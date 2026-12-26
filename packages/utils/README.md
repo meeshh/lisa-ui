@@ -16,12 +16,13 @@ readSum("=3*12+4"); // 40
 matching("tap", [{ name: "Mixer tap" }, { name: "Sink" }]); // the best ones first
 ```
 
-| Import      | What is in it                               |
-| ----------- | ------------------------------------------- |
-| `clipboard` | Copying a text, also one that is still made |
-| `dates`     | `2026-12-31` to a `Date`, and back          |
-| `keys`      | Reading and naming keyboard shortcuts       |
-| `numbers`   | Numbers and sums that people typed          |
-| `search`    | Finding by name, the closest first          |
+| Import      | What is in it                                                    |
+| ----------- | ---------------------------------------------------------------- |
+| `clipboard` | Copying a text, also one that is still made                      |
+| `errors`    | What to pass on about an error, and code that couldn't be loaded |
+| `dates`     | `2026-12-31` to a `Date`, and back                               |
+| `keys`      | Reading and naming keyboard shortcuts                            |
+| `numbers`   | Numbers and sums that people typed                               |
+| `search`    | Finding by name, the closest first                               |
 
 [Everything about lisa-ui](https://github.com/meeshh/lisa-ui)

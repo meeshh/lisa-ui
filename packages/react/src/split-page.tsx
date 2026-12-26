@@ -18,7 +18,8 @@ const CONTENT =
  * the page of an `AppShell`, or else as the window.
  */
 export const SplitPage = ({ top, aside, children }: SplitPageProps) => (
-  <div className="@5xl:flex @5xl:h-[100cqh] @5xl:min-h-[36rem] @5xl:flex-col">
+  // The margin takes back the room the page leaves at its end: the sides have their own.
+  <div className="@5xl:-mb-6 @5xl:flex @5xl:h-[100cqh] @5xl:min-h-[36rem] @5xl:shrink-0 @5xl:flex-col">
     {top}
     <div className="grid grid-cols-[minmax(0,1fr)] @5xl:min-h-0 @5xl:flex-1 @5xl:grid-cols-[minmax(0,1fr)_21.5rem] @5xl:grid-rows-[minmax(0,1fr)]">
       {/* The room between the sides is in the first one, where its bar floats. */}

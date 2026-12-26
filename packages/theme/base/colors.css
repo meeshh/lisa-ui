@@ -3,7 +3,8 @@
  * - frame, canvas, surface, raised: around the page, the page, what lies on it, what stands out there.
  * - ink, soft: text, and text that matters less. `soft` is never used with an opacity.
  * - line, field: `line` only divides, and is around what holds something: a panel, a dialog, a menu,
- *   a tooltip. `field` is around what can be filled in or pressed, and has a contrast of 3 there.
+ *   a tooltip. `field` is around what can be filled in or pressed, and has a contrast of 3 there,
+ *   except in light graphite, which is softer.
  * - primary: what you can act on. Links, focus, selection and the next step.
  * - primary-fill, primary-hover, on-primary: a button, pointed at, and the text on it. Brighter than
  *   `primary`, which has to be readable as text. A theme can leave them out.

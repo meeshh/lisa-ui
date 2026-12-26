@@ -10,7 +10,8 @@
   --ink: var(--neutral-800);
   --soft: var(--neutral-600);
   --line: var(--neutral-200);
-  --field: color-mix(in oklch, var(--neutral-500) 70%, var(--neutral-400));
+  /* Lighter than the other themes have it, on purpose: a contrast of 2.6 on white. */
+  --field: var(--neutral-400);
   --primary: oklch(0.47 0.14 272);
   --secondary: oklch(0.45 0.09 235);
   --tertiary: oklch(0.46 0.09 90);

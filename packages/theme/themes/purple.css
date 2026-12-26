@@ -1,0 +1,59 @@
+/* Purple with pink. */
+@import "../palettes/blush.css";
+@import "../palettes/bright.css";
+
+:root[data-theme="purple"] {
+  color-scheme: light;
+  --frame: var(--blush-950);
+  --canvas: var(--blush-50);
+  --surface: #ffffff;
+  --raised: var(--blush-200);
+  --ink: var(--blush-800);
+  --soft: var(--blush-600);
+  --line: var(--blush-300);
+  --field: var(--blush-500);
+  --primary: #742ee3;
+  --primary-fill: var(--violet-600);
+  --primary-hover: #7129df;
+  --on-primary: #ffffff;
+  --secondary: #bb0570;
+  --tertiary: #7a6200;
+  --success: #00734e;
+  --warning: #a64802;
+  --danger: #c3051e;
+  --on-fill: #ffffff;
+  --accent-green: #019743;
+  --accent-orange: #d65f02;
+  --accent-blue: #397ff3;
+  --accent-pink: #e33f92;
+  --shade: rgb(15 23 42 / 0.16);
+}
+:root[data-theme="purple"].dark,
+:root[data-theme="purple"] .frame {
+  color-scheme: dark;
+  --canvas: var(--blush-950);
+  --surface: var(--blush-900);
+  --raised: var(--blush-800);
+  --ink: var(--blush-50);
+  --soft: var(--blush-400);
+  --line: var(--blush-800);
+  --field: var(--blush-500);
+  --primary: var(--violet-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--pink-300);
+  --tertiary: var(--yellow-400);
+  --success: var(--emerald-400);
+  --warning: var(--orange-300);
+  --danger: var(--red-400);
+  --on-fill: var(--blush-950);
+  --accent-green: var(--green-400);
+  --accent-orange: var(--orange-500);
+  --accent-blue: var(--blue-400);
+  --accent-pink: var(--pink-300);
+  --shade: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="purple"].dark {
+  --frame: var(--blush-950);
+}

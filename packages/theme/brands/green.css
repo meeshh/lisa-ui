@@ -1,0 +1,22 @@
+/* Green for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="green"][data-brand][data-brand] {
+  --primary: #026b2e;
+  --primary-fill: var(--green-500);
+  --primary-hover: #00b852;
+  --on-primary: #030712;
+  --secondary: #1956dd;
+  --tertiary: #776001;
+}
+[data-brand="green"][data-brand][data-brand].dark,
+.dark [data-brand="green"][data-brand][data-brand],
+.frame [data-brand="green"][data-brand][data-brand],
+[data-brand="green"][data-brand][data-brand] .frame {
+  --primary: var(--green-500);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--blue-300);
+  --tertiary: var(--yellow-400);
+}

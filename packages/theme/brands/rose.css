@@ -1,0 +1,22 @@
+/* Rose for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="rose"][data-brand][data-brand] {
+  --primary: #b40137;
+  --primary-fill: #df274e;
+  --primary-hover: #d00d43;
+  --on-primary: #ffffff;
+  --secondary: #7732e6;
+  --tertiary: #776001;
+}
+[data-brand="rose"][data-brand][data-brand].dark,
+.dark [data-brand="rose"][data-brand][data-brand],
+.frame [data-brand="rose"][data-brand][data-brand],
+[data-brand="rose"][data-brand][data-brand] .frame {
+  --primary: var(--rose-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--violet-400);
+  --tertiary: var(--yellow-400);
+}

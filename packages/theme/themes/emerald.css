@@ -1,0 +1,59 @@
+/* Emerald on mint. */
+@import "../palettes/mint.css";
+@import "../palettes/bright.css";
+
+:root[data-theme="emerald"] {
+  color-scheme: light;
+  --frame: var(--mint-950);
+  --canvas: var(--mint-50);
+  --surface: #ffffff;
+  --raised: var(--mint-100);
+  --ink: var(--mint-800);
+  --soft: var(--mint-600);
+  --line: var(--mint-200);
+  --field: var(--mint-500);
+  --primary: #026e4b;
+  --primary-fill: var(--emerald-500);
+  --primary-hover: #00ab76;
+  --on-primary: #030712;
+  --secondary: #1b58e0;
+  --tertiary: #7a6200;
+  --success: #00734e;
+  --warning: #a64802;
+  --danger: #c3051e;
+  --on-fill: #ffffff;
+  --accent-green: #019743;
+  --accent-orange: #d65f02;
+  --accent-blue: #397ff3;
+  --accent-pink: #e33f92;
+  --shade: rgb(15 23 42 / 0.16);
+}
+:root[data-theme="emerald"].dark,
+:root[data-theme="emerald"] .frame {
+  color-scheme: dark;
+  --canvas: var(--mint-950);
+  --surface: var(--mint-900);
+  --raised: var(--mint-800);
+  --ink: var(--mint-50);
+  --soft: var(--mint-400);
+  --line: var(--mint-800);
+  --field: var(--mint-500);
+  --primary: var(--emerald-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--blue-400);
+  --tertiary: var(--yellow-400);
+  --success: var(--emerald-400);
+  --warning: var(--orange-300);
+  --danger: var(--red-400);
+  --on-fill: var(--mint-950);
+  --accent-green: var(--green-400);
+  --accent-orange: var(--orange-500);
+  --accent-blue: var(--blue-400);
+  --accent-pink: var(--pink-300);
+  --shade: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="emerald"].dark {
+  --frame: var(--mint-950);
+}

@@ -1,0 +1,14 @@
+/* Greys with green in them, from mint to nearly black. Only a theme uses it; components use its tokens. */
+:root {
+  --mint-50: #ecfdf5;
+  --mint-100: #dcf5e9;
+  --mint-200: #cdebdd;
+  --mint-300: #c3d9ce;
+  --mint-400: #92a79d;
+  --mint-500: #64786f;
+  --mint-600: #465950;
+  --mint-700: #32453c;
+  --mint-800: #1a2c24;
+  --mint-900: #0b1c15;
+  --mint-950: #021009;
+}

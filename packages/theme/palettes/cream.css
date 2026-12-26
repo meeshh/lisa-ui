@@ -1,0 +1,14 @@
+/* Warm greys, from cream to nearly black. Only a theme uses it; components use its tokens. */
+:root {
+  --cream-50: #fffbeb;
+  --cream-100: #fef7d9;
+  --cream-200: #fef3c7;
+  --cream-300: #efe0b4;
+  --cream-400: #ab9f95;
+  --cream-500: #7c7167;
+  --cream-600: #5c5249;
+  --cream-700: #473e35;
+  --cream-800: #2f261d;
+  --cream-900: #1f160f;
+  --cream-950: #120a04;
+}

@@ -2,12 +2,12 @@ import type { Preview } from "@storybook/react-vite";
 import { presetControls } from "./controls.ts";
 import { withLiveProps } from "./live.tsx";
 import "./preview.css";
-import { backgrounds, initialTheme, themeMenu, withTheme } from "./themes.tsx";
+import { backgrounds, brandMenu, initialTheme, themeMenu, withTheme } from "./themes.tsx";
 
 const preview: Preview = {
   tags: ["autodocs"],
   argTypesEnhancers: [presetControls],
-  globalTypes: { theme: themeMenu },
+  globalTypes: { theme: themeMenu, brand: brandMenu },
   initialGlobals: initialTheme,
   parameters: {
     layout: "padded",

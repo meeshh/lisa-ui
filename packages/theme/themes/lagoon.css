@@ -1,0 +1,59 @@
+/* Teal on greys, and on dark blue greys in dark. */
+@import "../palettes/gray.css";
+@import "../palettes/bright.css";
+
+:root[data-theme="lagoon"] {
+  color-scheme: light;
+  --frame: var(--gray-950);
+  --canvas: var(--gray-100);
+  --surface: #ffffff;
+  --raised: var(--gray-200);
+  --ink: var(--gray-800);
+  --soft: var(--gray-600);
+  --line: var(--gray-200);
+  --field: var(--gray-500);
+  --primary: #036960;
+  --primary-fill: #098479;
+  --primary-hover: #03776d;
+  --on-primary: #ffffff;
+  --secondary: #1754dc;
+  --tertiary: #765e00;
+  --success: #056f4c;
+  --warning: #a14500;
+  --danger: #be021d;
+  --on-fill: #ffffff;
+  --accent-green: #049341;
+  --accent-orange: #cf5b00;
+  --accent-blue: #357cef;
+  --accent-pink: #df3b8e;
+  --shade: rgb(15 23 42 / 0.16);
+}
+:root[data-theme="lagoon"].dark,
+:root[data-theme="lagoon"] .frame {
+  color-scheme: dark;
+  --canvas: var(--gray-900);
+  --surface: var(--gray-800);
+  --raised: var(--gray-700);
+  --ink: var(--gray-50);
+  --soft: var(--gray-300);
+  --line: var(--gray-700);
+  --field: var(--gray-400);
+  --primary: var(--teal-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--blue-300);
+  --tertiary: var(--yellow-400);
+  --success: var(--emerald-400);
+  --warning: var(--orange-300);
+  --danger: #ff8b89;
+  --on-fill: var(--gray-950);
+  --accent-green: var(--green-400);
+  --accent-orange: var(--orange-500);
+  --accent-blue: var(--blue-400);
+  --accent-pink: var(--pink-300);
+  --shade: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="lagoon"].dark {
+  --frame: var(--gray-950);
+}

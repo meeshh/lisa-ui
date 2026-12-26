@@ -1,0 +1,22 @@
+/* Emerald for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="emerald"][data-brand][data-brand] {
+  --primary: #036b49;
+  --primary-fill: var(--emerald-500);
+  --primary-hover: #00ab76;
+  --on-primary: #030712;
+  --secondary: #1956dd;
+  --tertiary: #776001;
+}
+[data-brand="emerald"][data-brand][data-brand].dark,
+.dark [data-brand="emerald"][data-brand][data-brand],
+.frame [data-brand="emerald"][data-brand][data-brand],
+[data-brand="emerald"][data-brand][data-brand] .frame {
+  --primary: var(--emerald-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--blue-400);
+  --tertiary: var(--yellow-400);
+}

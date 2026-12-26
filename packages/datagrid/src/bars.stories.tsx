@@ -9,7 +9,7 @@ const meta = {
   args: {
     status: "2 selected",
     busy: false,
-    children: <Button>Download PDF</Button>,
+    children: <Button variant="neutral">Download PDF</Button>,
     onClear: fn(),
   },
   render: (args) => (
@@ -25,5 +25,16 @@ export const Playground: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Select nothing" }));
     await expect(args.onClear).toHaveBeenCalledOnce();
+  },
+};
+
+export const Busy: Story = {
+  args: { busy: true },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Select nothing" });
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await expect(button.querySelectorAll("svg")).toHaveLength(1);
+    await expect(canvas.getByRole("button", { name: "Download PDF" })).toBeDisabled();
   },
 };

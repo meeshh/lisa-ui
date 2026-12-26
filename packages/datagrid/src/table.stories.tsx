@@ -207,7 +207,7 @@ const Offers = () => {
       </TableKeys>
       {selected.size ? (
         <BulkBar status={`${selected.size} selected`} onClear={clear}>
-          <Button>
+          <Button variant="neutral">
             <Download aria-hidden /> <ButtonLabel>Download PDF</ButtonLabel>
           </Button>
         </BulkBar>

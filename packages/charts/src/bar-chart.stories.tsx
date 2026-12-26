@@ -10,6 +10,54 @@ const WAYS = [
   { key: "phone", name: "Phone", values: [90, 70, 85, 60, 75, 50] },
 ];
 
+const YEAR = [
+  ...["January", "February", "March", "April", "May", "June"],
+  ...["July", "August", "September", "October", "November", "December"],
+];
+const ORDERS = [
+  { key: "orders", name: "Orders", values: [32, 41, 38, 46, 52, 49, 44, 40, 47, 53, 58, 61] },
+];
+
+const NARROW = { "aria-label": "Orders by month, narrow", labels: YEAR, series: ORDERS };
+
+/** The tooltip stays inside the plot, and off the band that is pointed at. */
+const insideAndBeside = (plot: HTMLElement, beside?: DOMRect, lying = false) => {
+  const box = plot.getBoundingClientRect();
+  const tip = plot.querySelector("[data-tip]")?.getBoundingClientRect();
+  if (!tip) throw new Error("No tooltip");
+  expect(tip.left).toBeGreaterThanOrEqual(box.left - 0.5);
+  expect(tip.right).toBeLessThanOrEqual(box.right + 0.5);
+  expect(tip.top).toBeGreaterThanOrEqual(box.top - 0.5);
+  expect(tip.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+  if (!beside) return;
+  const apart = lying
+    ? tip.bottom <= beside.top + 0.5 || tip.top >= beside.bottom - 0.5
+    : tip.right <= beside.left + 0.5 || tip.left >= beside.right - 0.5;
+  expect(apart).toBe(true);
+};
+/** Home, the middle and End: each time the tooltip is checked after it has moved. */
+const walk = async (
+  canvas: { getByRole: (role: string, options: { name: string }) => HTMLElement },
+  userEvent: { keyboard: (keys: string) => Promise<void> },
+  { name, onward, lying = false }: { name: string; onward: string; lying?: boolean },
+) => {
+  const plot = canvas.getByRole("group", { name });
+  await waitFor(() => expect(plot.querySelectorAll("[data-bar]").length).toBeGreaterThan(0));
+  plot.focus();
+  const check = () =>
+    waitFor(() => {
+      const band = plot.querySelector("svg rect.fill-raised")?.getBoundingClientRect();
+      insideAndBeside(plot, band, lying);
+    });
+  await userEvent.keyboard("{Home}");
+  await check();
+  await userEvent.keyboard(`{${onward}}`.repeat(5));
+  await check();
+  await userEvent.keyboard("{End}");
+  await check();
+  plot.blur();
+};
+
 const meta = {
   title: "Charts/BarChart",
   component: BarChart,
@@ -135,6 +183,41 @@ export const ManyInLittleRoom: Story = {
       <BarChart {...args} />
     </Panel>
   ),
+};
+/** In a narrow chart the tooltip stays inside it, beside the month. */
+export const Narrow: Story = {
+  args: NARROW,
+  render: (args) => (
+    <Panel title="Orders" className="w-72">
+      <BarChart {...args} />
+    </Panel>
+  ),
+  play: ({ canvas, userEvent }) =>
+    walk(canvas, userEvent, { name: "Orders by month, narrow", onward: "ArrowRight" }),
+};
+export const NarrowHorizontal: Story = {
+  args: { ...NARROW, horizontal: true },
+  render: (args) => (
+    <Panel title="Orders" className="w-72">
+      <BarChart {...args} />
+    </Panel>
+  ),
+  play: ({ canvas, userEvent }) =>
+    walk(canvas, userEvent, {
+      ...{ name: "Orders by month, narrow", onward: "ArrowDown", lying: true },
+    }),
+};
+export const NarrowRightToLeft: Story = {
+  args: NARROW,
+  render: (args) => (
+    <div dir="rtl">
+      <Panel title="Orders" className="w-72">
+        <BarChart {...args} />
+      </Panel>
+    </div>
+  ),
+  play: ({ canvas, userEvent }) =>
+    walk(canvas, userEvent, { name: "Orders by month, narrow", onward: "ArrowLeft" }),
 };
 /** While new values are on their way, the old ones stay. */
 export const Busy: Story = { args: { busy: true } };

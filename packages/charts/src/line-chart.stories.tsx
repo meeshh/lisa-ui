@@ -7,6 +7,18 @@ const DAYS = Array.from({ length: 14 }, (_, day) => `${day + 1} May`);
 const wave = (from: number, by: number, shift: number) =>
   DAYS.map((_, day) => Math.round(from + Math.sin((day + shift) / 2) * by + day));
 
+/** The tooltip stays inside the plot, and off what is drawn at the pointed day. */
+const insideAndBeside = (plot: HTMLElement, beside?: DOMRect) => {
+  const box = plot.getBoundingClientRect();
+  const tip = plot.querySelector("[data-tip]")?.getBoundingClientRect();
+  if (!tip) throw new Error("No tooltip");
+  expect(tip.left).toBeGreaterThanOrEqual(box.left - 0.5);
+  expect(tip.right).toBeLessThanOrEqual(box.right + 0.5);
+  expect(tip.top).toBeGreaterThanOrEqual(box.top - 0.5);
+  expect(tip.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+  if (beside) expect(tip.right <= beside.left + 0.5 || tip.left >= beside.right - 0.5).toBe(true);
+};
+
 const meta = {
   title: "Charts/LineChart",
   component: LineChart,
@@ -95,6 +107,41 @@ export const BelowZero: Story = {
     area: true,
     series: [{ key: "balance", name: "Balance", values: wave(-4, 12, 0), color: "teal" }],
     format: String,
+  },
+};
+/** In a narrow chart the tooltip stays inside it, beside the point. */
+export const Narrow: Story = {
+  args: {
+    "aria-label": "Temperature by month, narrow",
+    labels: [
+      ...["January", "February", "March", "April", "May", "June"],
+      ...["July", "August", "September", "October", "November", "December"],
+    ],
+    series: [
+      {
+        ...{ key: "north", name: "North", color: "blue" },
+        values: [2, 3, 7, 11, 15, 19, 21, 20, 16, 11, 6, 3],
+      },
+    ],
+  },
+  render: (args) => (
+    <Panel title="Temperature" className="w-72">
+      <LineChart {...args} />
+    </Panel>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const plot = canvas.getByRole("group", { name: "Temperature by month, narrow" });
+    await waitFor(() => expect(plot.querySelectorAll("[data-line]")).toHaveLength(1));
+    plot.focus();
+    const check = () =>
+      waitFor(() => insideAndBeside(plot, plot.querySelector("circle")?.getBoundingClientRect()));
+    await userEvent.keyboard("{Home}");
+    await check();
+    await userEvent.keyboard("{ArrowRight}".repeat(5));
+    await check();
+    await userEvent.keyboard("{End}");
+    await check();
+    plot.blur();
   },
 };
 export const RightToLeft: Story = {

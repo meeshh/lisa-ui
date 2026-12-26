@@ -221,10 +221,7 @@ export const BarChart = ({
         ...guideNotes(plan, seen.width, format),
       ],
       indexAt: (_, y) => Math.floor(y / band),
-      tip: (at) => ({
-        insetInlineStart: 8,
-        ...(at < count / 2 ? { top: (at + 1) * band + 2 } : { bottom: height - at * band + 2 }),
-      }),
+      tip: (at) => ({ axis: "y", from: at * band, to: (at + 1) * band }),
       marks: <Marks plan={plan} seen={seen} length={height} />,
     };
   };
@@ -251,10 +248,7 @@ export const BarChart = ({
         ...guideNotes(plan, seen.width, format),
       ],
       indexAt: (x) => Math.floor(x / band),
-      tip: (at) =>
-        at < count / 2
-          ? { top: 4, insetInlineStart: (at + 1) * band + 4 }
-          : { top: 4, insetInlineEnd: seen.width - at * band + 4 },
+      tip: (at) => ({ axis: "x", from: at * band, to: (at + 1) * band }),
       marks: <Marks plan={plan} seen={seen} length={height} />,
     };
   };

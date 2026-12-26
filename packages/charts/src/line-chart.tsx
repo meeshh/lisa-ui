@@ -113,10 +113,7 @@ export const LineChart = ({
           (near, _, at) => (Math.abs(x(at) - to) < Math.abs(x(near) - to) ? at : near),
           0,
         ),
-      tip: (at) =>
-        x(at) < width / 2
-          ? { top: 4, insetInlineStart: x(at) + 12 }
-          : { top: 4, insetInlineEnd: width - x(at) + 12 },
+      tip: (at) => ({ axis: "x", from: x(at) - 8, to: x(at) + 8 }),
       marks: (
         <>
           {scale.ticks.map((tick) => (

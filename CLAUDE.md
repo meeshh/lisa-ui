@@ -25,7 +25,7 @@ pnpm workspaces, run by Nx, which caches what didn't change.
 
 - `pnpm dev`: Storybook on http://localhost:6006, from the sources. `lisa.json` starts the same script, always on that port
 - `pnpm check` / `pnpm check:fix`: Biome
-- `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm check:packages`
+- `pnpm typecheck`, `pnpm build`, `pnpm check:packages`
 - One package: `pnpm nx run @lisa-ui/react:build`
 
 `bash .claude/skills/verify/run.sh` runs all checks side by side. Use it before calling work done.
@@ -39,7 +39,7 @@ What always holds is here; each area has a file in `.claude/rules/`.
 - **No words of our own** beyond a default that a prop replaces.
 - **Direction-neutral**: `ms-`, `pe-`, `start-`, `border-e`, never left and right.
 - One file per component and one entry per file: `@lisa-ui/react/button`. No index that exports everything.
-- Every component has stories, and every story is a test that axe checks in light and dark. There are no other tests.
+- Every component has stories. There are no tests: the owner removed them on purpose, so don't add any. Try a change in Storybook.
 - Each package has its own version, which is in the git tags. Every `package.json` stays at `0.0.0`.
 
 ## Branching

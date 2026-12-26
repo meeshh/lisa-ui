@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, waitFor } from "storybook/test";
 import { ScrollArea } from "./scroll-area.tsx";
 
 const NAMES = [
@@ -36,33 +35,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const barOf = (area: HTMLElement) =>
-  area.parentElement?.querySelector<HTMLElement>("[data-orientation=vertical]") ?? area;
-
 /** The bar shows while it scrolls, or with the pointer at the edge. */
-export const Playground: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const area = canvas.getByRole("region", { name: "Equipment" });
-    await userEvent.tab();
-    await expect(area).toHaveFocus();
-    await waitFor(() => expect(barOf(area)).toBeInTheDocument());
-    const bar = barOf(area);
-    await expect(getComputedStyle(bar).opacity).toBe("0");
-    const { right, top } = area.getBoundingClientRect();
-    await fireEvent.pointerMove(area, { clientX: right - 5, clientY: top + 60 });
-    await waitFor(() => expect(getComputedStyle(bar).opacity).toBe("1"));
-    await fireEvent.pointerMove(area, { clientX: right - 90, clientY: top + 60 });
-    await waitFor(() => expect(getComputedStyle(bar).opacity).toBe("0"), { timeout: 3000 });
-  },
-};
+export const Playground: Story = {};
 /** Nothing to scroll: no bar, and the keyboard doesn't stop at it. */
 export const Fits: Story = {
   args: { children: <p className="p-4">Nothing more than this.</p> },
-  play: async ({ canvas }) => {
-    const area = canvas.getByRole("region", { name: "Equipment" });
-    await waitFor(() => expect(area).toHaveAttribute("tabindex", "-1"));
-    await expect(barOf(area)).toBe(area);
-  },
 };
 export const Sideways: Story = {
   args: {

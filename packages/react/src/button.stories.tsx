@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Pencil, Plus } from "lucide-react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { Button, ButtonLabel } from "./button.tsx";
 import { IconButton } from "./icon-button.tsx";
 
@@ -19,15 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ args, canvas, userEvent }) => {
-    const button = canvas.getByRole("button", { name: "Save" });
-    // Without the classes of the packages every other story would pass as well.
-    await expect(getComputedStyle(button).display).toBe("inline-flex");
-    await userEvent.click(button);
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
+export const Playground: Story = {};
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">
@@ -43,12 +35,6 @@ export const Variants: Story = {
 };
 export const Busy: Story = {
   args: { busy: true, variant: "primary" },
-  play: async ({ args, canvas }) => {
-    const button = canvas.getByRole("button");
-    await expect(button).toHaveAttribute("aria-busy", "true");
-    button.click();
-    await expect(args.onClick).not.toHaveBeenCalled();
-  },
 };
 /** `render` takes a link, also the one of a router. */
 export const AsLink: Story = {

@@ -1,23 +1,10 @@
 import { Panel } from "@lisa-ui/react/panel";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, waitFor, within } from "storybook/test";
 import { LineChart } from "./line-chart.tsx";
 
 const DAYS = Array.from({ length: 14 }, (_, day) => `${day + 1} May`);
 const wave = (from: number, by: number, shift: number) =>
   DAYS.map((_, day) => Math.round(from + Math.sin((day + shift) / 2) * by + day));
-
-/** The tooltip stays inside the plot, and off what is drawn at the pointed day. */
-const insideAndBeside = (plot: HTMLElement, beside?: DOMRect) => {
-  const box = plot.getBoundingClientRect();
-  const tip = plot.querySelector("[data-tip]")?.getBoundingClientRect();
-  if (!tip) throw new Error("No tooltip");
-  expect(tip.left).toBeGreaterThanOrEqual(box.left - 0.5);
-  expect(tip.right).toBeLessThanOrEqual(box.right + 0.5);
-  expect(tip.top).toBeGreaterThanOrEqual(box.top - 0.5);
-  expect(tip.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
-  if (beside) expect(tip.right <= beside.left + 0.5 || tip.left >= beside.right - 0.5).toBe(true);
-};
 
 const meta = {
   title: "Charts/LineChart",
@@ -47,22 +34,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Anywhere over it, the nearest day is read, with the keyboard as well. */
-export const Playground: Story = {
-  tags: ["themes"],
-  play: async ({ canvas, userEvent }) => {
-    const plot = canvas.getByRole("group", { name: "Temperature by day" });
-    await waitFor(() => expect(plot.querySelectorAll("[data-line]")).toHaveLength(3));
-    const box = plot.getBoundingClientRect();
-    await fireEvent.pointerMove(plot, {
-      ...{ clientX: box.right - 8, clientY: box.top + 9, pointerType: "mouse" },
-    });
-    await expect(plot.querySelectorAll("circle")).toHaveLength(3);
-    await fireEvent.pointerOut(plot, { pointerType: "mouse" });
-    plot.focus();
-    await userEvent.keyboard("{Home}{ArrowRight}");
-    await expect(within(plot).getByRole("status")).toHaveTextContent("2 May: North 17°");
-  },
-};
+export const Playground: Story = {};
 /** Starts at zero, because what is filled is read as an amount. */
 export const Area: Story = {
   args: {
@@ -71,9 +43,6 @@ export const Area: Story = {
     series: [{ key: "members", name: "Members", values: wave(120, 14, 1), color: "purple" }],
     guides: [{ name: "Room for", value: 150 }],
     format: String,
-  },
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByText("0")).toBeVisible());
   },
 };
 /** What isn't known is a gap, and never 0. */
@@ -85,10 +54,6 @@ export const Gaps: Story = {
         values: wave(14, 4, 0).map((value, day) => ([4, 5, 7].includes(day) ? null : value)),
       },
     ],
-  },
-  play: async ({ canvas }) => {
-    const row = canvas.getByRole("row", { name: /^5 May/ });
-    await expect(within(row).getByRole("cell")).toHaveTextContent("–");
   },
 };
 /** Each stands where its time is. */
@@ -129,20 +94,6 @@ export const Narrow: Story = {
       <LineChart {...args} />
     </Panel>
   ),
-  play: async ({ canvas, userEvent }) => {
-    const plot = canvas.getByRole("group", { name: "Temperature by month, narrow" });
-    await waitFor(() => expect(plot.querySelectorAll("[data-line]")).toHaveLength(1));
-    plot.focus();
-    const check = () =>
-      waitFor(() => insideAndBeside(plot, plot.querySelector("circle")?.getBoundingClientRect()));
-    await userEvent.keyboard("{Home}");
-    await check();
-    await userEvent.keyboard("{ArrowRight}".repeat(5));
-    await check();
-    await userEvent.keyboard("{End}");
-    await check();
-    plot.blur();
-  },
 };
 export const RightToLeft: Story = {
   render: (args) => (
@@ -152,8 +103,4 @@ export const RightToLeft: Story = {
       </Panel>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    // "13 May" stays in its own order.
-    await waitFor(() => expect(canvasElement.querySelectorAll("bdi").length).toBeGreaterThan(20));
-  },
 };

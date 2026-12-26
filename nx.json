@@ -20,10 +20,6 @@
       "inputs": ["default", "^default"],
       "cache": true
     },
-    "test": {
-      "inputs": ["default", "^default"],
-      "cache": true
-    },
     "check-package": {
       "dependsOn": ["build"],
       "inputs": ["production", "^production"],

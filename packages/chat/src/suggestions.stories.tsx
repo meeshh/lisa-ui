@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { ChatSuggestions } from "./suggestions.tsx";
 
 const meta = {
@@ -20,9 +20,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Move my reminder" }));
-    await expect(args.onPick).toHaveBeenCalledWith("Move my reminder");
-  },
-};
+export const Playground: Story = {};

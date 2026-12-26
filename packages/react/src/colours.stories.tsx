@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FlaskConical } from "lucide-react";
-import { expect } from "storybook/test";
 import { Badge } from "./badge.tsx";
 import { Button } from "./button.tsx";
 import { CountBadge } from "./count-badge.tsx";
@@ -10,7 +9,6 @@ import { Panel } from "./panel.tsx";
 // Shows a theme, and is checked in each of them: there is nothing to set.
 const meta = {
   title: "Theme/Colours",
-  tags: ["themes"],
   parameters: { controls: { disable: true } },
 } satisfies Meta;
 export default meta;
@@ -101,10 +99,4 @@ export const Brands: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvas }) => {
-    const colours = canvas
-      .getAllByRole("button")
-      .map((button) => getComputedStyle(button).backgroundColor);
-    await expect(new Set(colours).size).toBe(BRANDS.length);
-  },
 };

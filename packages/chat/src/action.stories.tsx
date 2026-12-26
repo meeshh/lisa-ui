@@ -1,6 +1,6 @@
 import { TextLink } from "@lisa-ui/react/text-link";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { ChatAction } from "./action.tsx";
 
 const meta = {
@@ -24,16 +24,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Nothing happens before one of the two is pressed. */
-export const Playground: Story = {
-  play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole("group", { name: "Move the reminder" })).toBeVisible();
-    await expect(args.onApprove).not.toHaveBeenCalled();
-    await userEvent.click(canvas.getByRole("button", { name: "Approve" }));
-    await expect(args.onApprove).toHaveBeenCalledOnce();
-    await userEvent.click(canvas.getByRole("button", { name: "Don't" }));
-    await expect(args.onDecline).toHaveBeenCalledOnce();
-  },
-};
+export const Playground: Story = {};
 export const Busy: Story = { args: { busy: true } };
 export const WhatCameOfIt: Story = {
   render: ({ title, lines = [] }) => (

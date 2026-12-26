@@ -11,7 +11,6 @@ import {
   Users,
 } from "lucide-react";
 import { type MouseEvent, type ReactNode, useState } from "react";
-import { expect, waitFor, within } from "storybook/test";
 import { AppMenu, AppMenuGroup, AppMenuItem, AppMenuLink } from "./app-menu.tsx";
 import { AppShell } from "./app-shell.tsx";
 import { Badge } from "./badge.tsx";
@@ -218,60 +217,18 @@ const Record = ({ page }: { page: string }) => {
     </>
   );
 };
-const isWide = () => window.innerWidth >= 1008;
 
 /** Menu, page and a panel beside it. Narrow, the menu is a bar and the panel covers the page. */
 export const WholeApp: Story = {
-  tags: ["themes"],
   render: () => <App>{(page) => <Record key={page} page={page} />}</App>,
-  play: async ({ canvas, userEvent }) => {
-    const menu = canvas.getByRole("button", { name: "Menu", hidden: true });
-    if (!isWide()) await userEvent.click(menu);
-    // The arrows go through the menu, and a link in it ends in the page.
-    const offers = canvas.getByRole("link", { name: "Offers" });
-    await expect(offers).toHaveAttribute("aria-current", "page");
-    offers.focus();
-    await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(canvas.getByRole("heading", { name: "Customers", level: 1 })).toBeVisible();
-    await expect(canvas.getByRole("main")).toHaveFocus();
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-  },
 };
 /** On a wide window the page stays in use beside it. */
 export const PanelOpen: Story = {
   render: () => <App panelOpen>{(page) => <Record key={page} page={page} />}</App>,
-  play: async ({ canvas, userEvent }) => {
-    const panel = canvas.getByRole("complementary", { name: "Messages" });
-    if (isWide()) {
-      const handle = within(panel.parentElement as HTMLElement).getByRole("separator");
-      handle.focus();
-      await userEvent.keyboard("{ArrowLeft}");
-      await expect(handle).toHaveAttribute("aria-valuenow", "370");
-    }
-    await userEvent.click(within(panel).getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(panel).not.toBeInTheDocument());
-    await expect(canvas.getByRole("main")).toHaveFocus();
-    const open = isWide() ? "Messages" : "Open messages";
-    await userEvent.click(canvas.getByRole("button", { name: open }));
-    const again = await canvas.findByRole("complementary", { name: "Messages" });
-    await expect(again).toHaveFocus();
-    await waitFor(() => expect(again.parentElement?.getAnimations()).toHaveLength(0));
-  },
 };
 /** A drawer lies over the page, and the menu and the panel stay in use. */
 export const WithADrawer: Story = {
   render: () => <App panelOpen>{(page) => <Record key={page} page={page} />}</App>,
-  play: async ({ canvas, userEvent }) => {
-    // It covers the page there.
-    if (!isWide()) return;
-    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
-    const drawer = await canvas.findByRole("dialog", { name: "Edit" });
-    await waitFor(() => expect(within(drawer).getByRole("textbox")).toHaveFocus());
-    await userEvent.type(canvas.getByRole("textbox", { name: "Message" }), "hello");
-    await expect(canvas.getByRole("textbox", { name: "Message" })).toHaveValue("hello");
-    await userEvent.click(within(drawer).getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
-  },
 };
 /** `SplitPage`: the header and the figures stay, and each side scrolls by itself. */
 export const SidesThatScroll: Story = {
@@ -297,13 +254,6 @@ export const SidesThatScroll: Story = {
       )}
     </App>
   ),
-  play: async ({ canvas }) => {
-    if (!isWide()) return;
-    const main = canvas.getByRole("main");
-    await expect(main.scrollHeight).toBe(main.clientHeight);
-    const aside = canvas.getByRole("complementary");
-    await expect(aside.scrollHeight).toBeGreaterThan(aside.clientHeight);
-  },
 };
 /** A message takes the height that is left, and stands in the middle of it. */
 export const NothingHere: Story = {
@@ -323,10 +273,4 @@ export const NothingHere: Story = {
       )}
     </App>
   ),
-  play: async ({ canvas }) => {
-    const main = canvas.getByRole("main");
-    await expect(main.scrollHeight).toBe(main.clientHeight);
-    const title = canvas.getByRole("heading", { name: "There is no page here" });
-    await expect(title.getBoundingClientRect().top).toBeGreaterThan(main.clientHeight / 4);
-  },
 };

@@ -19,7 +19,6 @@ check() {
 
 check lint pnpm check &
 check types pnpm typecheck &
-check stories pnpm test &
 { check build pnpm build && check packages pnpm check:packages; } &
 wait
 

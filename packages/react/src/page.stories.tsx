@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Banknote, Clock, FlaskConical, Truck } from "lucide-react";
 import { useState } from "react";
-import { expect } from "storybook/test";
 import { Badge } from "./badge.tsx";
 import { Button } from "./button.tsx";
 import { FieldGroup } from "./field-group.tsx";
@@ -31,9 +30,6 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const canvasPanels = (...inside: HTMLElement[]) =>
-  inside.map((one) => one.closest(".panel")?.getBoundingClientRect());
 
 const History = () => (
   <Panel title="History">
@@ -70,13 +66,8 @@ export const WithTotals: Story = {
       </Split>
     </Stack>
   ),
-  play: async ({ canvas }) => {
-    const [items, sums] = canvasPanels(canvas.getByText("Items"), canvas.getByText("Total"));
-    await expect(items?.top).toBe(sums?.top);
-  },
 };
 export const WholePage: Story = {
-  tags: ["themes"],
   render: () => {
     const [tab, setTab] = useState("items");
     return (
@@ -158,14 +149,5 @@ export const WholePage: Story = {
         </TabPanel>
       </Tabs>
     );
-  },
-  play: async ({ canvas, userEvent }) => {
-    canvas.getByRole("tab", { name: "Items" }).focus();
-    await userEvent.keyboard("{ArrowRight}{Enter}");
-    await expect(canvas.getByRole("tab", { name: "Details" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await expect(canvas.getByRole("tabpanel", { name: "Details" })).toBeVisible();
   },
 };

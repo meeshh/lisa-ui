@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
 import { Avatar } from "./avatar.tsx";
 
 const PICTURE = `data:image/svg+xml,${encodeURIComponent(
@@ -13,18 +12,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: "Salma Haddad" })).toHaveTextContent("SH");
-  },
-};
+export const Playground: Story = {};
 export const Picture: Story = { args: { src: PICTURE, size: "large" } };
 /** The letters stay when the picture can't be loaded. */
 export const PictureMissing: Story = {
   args: { src: "data:image/png;base64,none" },
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByRole("img")).toHaveTextContent("SH"));
-  },
 };
 /** Beside the name it says nothing itself. */
 export const BesideAName: Story = {
@@ -37,14 +29,8 @@ export const BesideAName: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
-    await expect(canvas.getByText("JB")).toBeVisible();
-    await expect(canvas.getByText("É")).toBeVisible();
-  },
 };
 export const Sizes: Story = {
-  tags: ["themes"],
   render: () => (
     <div className="flex items-center gap-3">
       <Avatar labelled name="Salma Haddad" size="small" />

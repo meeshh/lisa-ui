@@ -5,7 +5,7 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   // The stories live beside what they show, in the other packages.
   stories: ["../../*/src/**/*.stories.tsx"],
-  addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest"],
+  addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
   // Controls are never unset: they have a preset or are disabled.
   experimental_docgenProvider: (providers) => [
     ...(providers ?? []),
@@ -14,7 +14,7 @@ const config: StorybookConfig = {
   viteFinal: (vite) => ({
     ...vite,
     plugins: [...(vite.plugins ?? []), tailwindcss()],
-    // All of it from the start: a part found while the tests run makes Vite reload, and they fail.
+    // All of it from the start: a part found later makes Vite reload the page.
     optimizeDeps: {
       ...vite.optimizeDeps,
       include: [...(vite.optimizeDeps?.include ?? []), "@base-ui/react/*"],

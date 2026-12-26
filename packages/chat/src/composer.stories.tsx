@@ -2,7 +2,7 @@ import { FileButton } from "@lisa-ui/react/file-button";
 import { IconButton } from "@lisa-ui/react/icon-button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Mic, Paperclip, X } from "lucide-react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { ChatComposer } from "./composer.tsx";
 
 const meta = {
@@ -28,29 +28,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Your question" });
-    await expect(canvas.getByRole("button", { name: "Send" })).toBeDisabled();
-    await userEvent.type(field, "{Enter}");
-    await expect(args.onSend).not.toHaveBeenCalled();
-    await userEvent.type(field, "One{Shift>}{Enter}{/Shift}two");
-    await expect(field).toHaveValue("One\ntwo");
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onSend).toHaveBeenCalledOnce();
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(args.onSend).toHaveBeenCalledTimes(2);
-  },
-};
+export const Playground: Story = {};
 /** Typing ahead goes on, and the button stops what is being written. */
 export const Working: Story = {
   args: { working: true, value: "And then?", placeholder: "Working on it" },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("textbox"), "{Enter}");
-    await expect(args.onSend).not.toHaveBeenCalled();
-    await userEvent.click(canvas.getByRole("button", { name: "Stop" }));
-    await expect(args.onStop).toHaveBeenCalledOnce();
-  },
 };
 export const Blocked: Story = {
   args: { blocked: true, placeholder: "Answer above first", value: "And then?" },

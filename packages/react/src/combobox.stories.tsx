@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { fn } from "storybook/test";
 import { Combobox, type ComboboxProps } from "./combobox.tsx";
 import { FormControl } from "./form-control.tsx";
 
@@ -64,20 +64,5 @@ const meta = {
 } satisfies Meta<typeof Combobox<string>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const pageOf = (canvas: HTMLElement) => within(canvas.ownerDocument.body);
 
-export const Playground: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const page = pageOf(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Customer" });
-    await userEvent.click(field);
-    await waitFor(() => expect(page.getAllByRole("option")).toHaveLength(4));
-    // Enter before the results are in picks nothing.
-    await userEvent.type(field, "river{Enter}");
-    await expect(field).toHaveValue("river");
-    await waitFor(() => expect(page.getAllByRole("option")).toHaveLength(1));
-    await userEvent.keyboard("{Enter}");
-    await expect(field).toHaveValue("River Hospital");
-    await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());
-  },
-};
+export const Playground: Story = {};

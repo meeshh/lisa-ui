@@ -19,7 +19,6 @@ import {
 } from "@tanstack/react-table";
 import { Copy, Download, EllipsisVertical } from "lucide-react";
 import { useRef, useState } from "react";
-import { expect, within } from "storybook/test";
 import { BulkBar, TableFooter, TableToolbar } from "./bars.tsx";
 import { KeyHints, TableKeys } from "./keys.tsx";
 import { Pagination } from "./pagination.tsx";
@@ -221,65 +220,15 @@ export const WithTanStack: Story = { render: () => <Offers /> };
 
 export const Sorting: Story = {
   render: () => <Offers />,
-  play: async ({ canvas, userEvent }) => {
-    // This package's classes are there.
-    await expect(getComputedStyle(canvas.getByRole("table")).borderCollapse).toBe("collapse");
-    await userEvent.click(canvas.getByRole("button", { name: "Offer" }));
-    await expect(canvas.getByRole("columnheader", { name: "Offer" })).toHaveAttribute(
-      "aria-sort",
-      "ascending",
-    );
-    await expect(canvas.getAllByRole("row")[1]).toHaveTextContent("Biology lab 1");
-  },
 };
 /** With Shift it goes for everything since the last one, and it holds over pages. */
 export const Selecting: Story = {
   render: () => <Offers />,
-  play: async ({ canvas, userEvent }) => {
-    const box = (name: string) => canvas.getByRole("checkbox", { name });
-    await userEvent.click(box("Select Biology lab 1"));
-    await userEvent.keyboard("{Shift>}");
-    await userEvent.click(box("Select Cold storage 4"));
-    await userEvent.keyboard("{/Shift}");
-    const bar = canvas.getByRole("region", { name: "Actions for what is selected" });
-    await expect(within(bar).getByRole("status")).toHaveTextContent("4 selected");
-    await expect(box("Select all on this page")).toBePartiallyChecked();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(within(bar).getByRole("status")).toHaveTextContent("4 selected");
-    await userEvent.click(within(bar).getByRole("button", { name: "Select nothing" }));
-    await expect(canvas.queryByRole("region", { name: /selected/ })).toBeNull();
-  },
 };
 /** From nowhere in particular the arrows go into the list. */
 export const Keyboard: Story = {
   render: () => <Offers />,
-  play: async ({ canvas, userEvent }) => {
-    const link = (name: string) => canvas.getByRole("link", { name });
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(link("Biology lab 1")).toHaveFocus();
-    await userEvent.keyboard("j");
-    await expect(link("Chemistry set 2")).toHaveFocus();
-    await userEvent.keyboard("x");
-    await expect(canvas.getByRole("checkbox", { name: "Select Chemistry set 2" })).toBeChecked();
-    await userEvent.keyboard("k{ArrowRight}");
-    await expect(canvas.getByText("11–20 of 23")).toBeVisible();
-    await userEvent.keyboard("/");
-    const search = canvas.getByRole("searchbox", { name: "Search offers" });
-    await expect(search).toHaveFocus();
-    // Here they are letters.
-    await userEvent.keyboard("xj");
-    await expect(search).toHaveValue("xj");
-    await userEvent.keyboard("{Escape}");
-    await expect(search).not.toHaveFocus();
-  },
 };
 export const Pages: Story = {
   render: () => <Offers />,
-  play: async ({ canvas, userEvent }) => {
-    const next = canvas.getByRole("button", { name: "Next page" });
-    await userEvent.click(next);
-    await userEvent.click(next);
-    await expect(canvas.getByText("21–23 of 23")).toBeVisible();
-    await expect(next).toBeDisabled();
-  },
 };

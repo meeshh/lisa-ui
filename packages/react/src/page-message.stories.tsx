@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileQuestion } from "lucide-react";
-import { expect } from "storybook/test";
 import { Button } from "./button.tsx";
 import { PageMessage } from "./page-message.tsx";
 
@@ -23,13 +22,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("heading", { level: 1, name: "There is no page here" }),
-    ).toBeVisible();
-  },
-};
+export const Playground: Story = {};
 export const OnlyWords: Story = {
   args: { icon: null, actions: null, title: "You are signed out", children: "See you next time." },
 };

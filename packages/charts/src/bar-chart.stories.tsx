@@ -1,6 +1,5 @@
 import { Panel } from "@lisa-ui/react/panel";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, waitFor, within } from "storybook/test";
 import { BarChart } from "./bar-chart.tsx";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June"];
@@ -19,44 +18,6 @@ const ORDERS = [
 ];
 
 const NARROW = { "aria-label": "Orders by month, narrow", labels: YEAR, series: ORDERS };
-
-/** The tooltip stays inside the plot, and off the band that is pointed at. */
-const insideAndBeside = (plot: HTMLElement, beside?: DOMRect, lying = false) => {
-  const box = plot.getBoundingClientRect();
-  const tip = plot.querySelector("[data-tip]")?.getBoundingClientRect();
-  if (!tip) throw new Error("No tooltip");
-  expect(tip.left).toBeGreaterThanOrEqual(box.left - 0.5);
-  expect(tip.right).toBeLessThanOrEqual(box.right + 0.5);
-  expect(tip.top).toBeGreaterThanOrEqual(box.top - 0.5);
-  expect(tip.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
-  if (!beside) return;
-  const apart = lying
-    ? tip.bottom <= beside.top + 0.5 || tip.top >= beside.bottom - 0.5
-    : tip.right <= beside.left + 0.5 || tip.left >= beside.right - 0.5;
-  expect(apart).toBe(true);
-};
-/** Home, the middle and End: each time the tooltip is checked after it has moved. */
-const walk = async (
-  canvas: { getByRole: (role: string, options: { name: string }) => HTMLElement },
-  userEvent: { keyboard: (keys: string) => Promise<void> },
-  { name, onward, lying = false }: { name: string; onward: string; lying?: boolean },
-) => {
-  const plot = canvas.getByRole("group", { name });
-  await waitFor(() => expect(plot.querySelectorAll("[data-bar]").length).toBeGreaterThan(0));
-  plot.focus();
-  const check = () =>
-    waitFor(() => {
-      const band = plot.querySelector("svg rect.fill-raised")?.getBoundingClientRect();
-      insideAndBeside(plot, band, lying);
-    });
-  await userEvent.keyboard("{Home}");
-  await check();
-  await userEvent.keyboard(`{${onward}}`.repeat(5));
-  await check();
-  await userEvent.keyboard("{End}");
-  await check();
-  plot.blur();
-};
 
 const meta = {
   title: "Charts/BarChart",
@@ -82,59 +43,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The arrows go through the months, and say what each has. */
-export const Playground: Story = {
-  tags: ["themes"],
-  play: async ({ canvas, userEvent }) => {
-    const plot = canvas.getByRole("group", { name: "Orders by month" });
-    await waitFor(() => expect(plot.querySelectorAll("[data-bar]")).toHaveLength(18));
-    plot.focus();
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    await expect(within(plot).getByRole("status")).toHaveTextContent(
-      "February: Website 410, Shop 160, Phone 70",
-    );
-    await userEvent.keyboard("{End}");
-    await expect(within(plot).getByRole("status")).toHaveTextContent("June: Website 490");
-    await userEvent.keyboard("{Escape}");
-    await expect(within(plot).queryByText("490")).toBeNull();
-    plot.blur();
-  },
-};
-/** Every value, for who would rather read them. A screen reader always has it. */
-export const AsTable: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const row = () => canvas.getByRole("row", { name: /^March/ });
-    await expect(within(row()).getAllByRole("cell")[0]).toHaveTextContent("380");
-    const button = canvas.getByRole("button", { name: "Show as a table" });
-    await userEvent.click(button);
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(row()).toBeVisible();
-    await expect(canvas.queryByRole("status")).toBeNull();
-  },
-};
-/** Pressing a name leaves only that one in colour. */
-export const OneOfThem: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const bar = (key: string) => canvasElement.querySelector(`[data-bar="${key}"]`);
-    await waitFor(() => expect(bar("web")).not.toBeNull());
-    await userEvent.click(canvas.getByRole("button", { name: "Shop" }));
-    await expect(bar("web")).toHaveAttribute("opacity", "0.18");
-    await expect(bar("shop")).toHaveAttribute("opacity", "1");
-  },
-};
+export const Playground: Story = {};
 /** Where together they are something. */
 export const Stacked: Story = {
-  tags: ["themes"],
   args: { stacked: true, guides: [{ name: "Goal", value: 700 }] },
-  play: async ({ canvas, canvasElement }) => {
-    const plot = canvas.getByRole("group");
-    await waitFor(() => expect(canvasElement.querySelector("[data-bar]")).not.toBeNull());
-    const box = plot.getBoundingClientRect();
-    await fireEvent.pointerMove(plot, {
-      ...{ clientX: box.left + 5, clientY: box.top + 50, pointerType: "mouse" },
-    });
-    await expect(within(plot).getByText("320")).toBeVisible();
-    await expect(within(plot).getByText("700")).toBeVisible();
-  },
 };
 /** For names that are long, or many. */
 export const Horizontal: Story = {
@@ -192,8 +104,6 @@ export const Narrow: Story = {
       <BarChart {...args} />
     </Panel>
   ),
-  play: ({ canvas, userEvent }) =>
-    walk(canvas, userEvent, { name: "Orders by month, narrow", onward: "ArrowRight" }),
 };
 export const NarrowHorizontal: Story = {
   args: { ...NARROW, horizontal: true },
@@ -202,10 +112,6 @@ export const NarrowHorizontal: Story = {
       <BarChart {...args} />
     </Panel>
   ),
-  play: ({ canvas, userEvent }) =>
-    walk(canvas, userEvent, {
-      ...{ name: "Orders by month, narrow", onward: "ArrowDown", lying: true },
-    }),
 };
 export const NarrowRightToLeft: Story = {
   args: NARROW,
@@ -216,8 +122,6 @@ export const NarrowRightToLeft: Story = {
       </Panel>
     </div>
   ),
-  play: ({ canvas, userEvent }) =>
-    walk(canvas, userEvent, { name: "Orders by month, narrow", onward: "ArrowLeft" }),
 };
 /** While new values are on their way, the old ones stay. */
 export const Busy: Story = { args: { busy: true } };
@@ -232,14 +136,4 @@ export const RightToLeft: Story = {
       </Panel>
     </div>
   ),
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const plot = canvas.getByRole("group", { name: "Orders by month" });
-    await waitFor(() => expect(canvasElement.querySelector("[data-bar]")).not.toBeNull());
-    const first = plot.querySelector("[data-bar]")?.getBoundingClientRect();
-    const box = plot.getBoundingClientRect();
-    await expect(first?.left).toBeGreaterThan(box.left + box.width / 2);
-    plot.focus();
-    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
-    await expect(within(plot).getByRole("status")).toHaveTextContent("February");
-  },
 };

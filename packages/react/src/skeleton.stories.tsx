@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { Panel } from "./panel.tsx";
 import { Skeleton } from "./skeleton.tsx";
 import { Spinner } from "./spinner.tsx";
@@ -37,9 +36,4 @@ export const SameHeight: Story = {
       </p>
     </div>
   ),
-  play: async ({ canvas }) => {
-    const text = canvas.getByText(/First line/);
-    const place = text.previousElementSibling as HTMLElement;
-    await expect(place.offsetHeight).toBe(text.offsetHeight);
-  },
 };

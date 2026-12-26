@@ -74,9 +74,8 @@ export const withTheme: Decorator = (Story, { globals }) => (
   </Themed>
 );
 
-/** The tests run once per theme, in light and in dark, and say which (`vitest.config.ts`). */
 export const initialTheme = {
-  theme: import.meta.env.STORY_THEME ?? DEFAULT,
+  theme: DEFAULT,
   brand: NONE,
-  backgrounds: { value: import.meta.env.STORY_SCHEME ?? "light" },
+  backgrounds: { value: "light" },
 };

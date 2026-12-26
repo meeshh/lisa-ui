@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { fn } from "storybook/test";
 import { Button } from "./button.tsx";
 import { keyFor, ShortcutHint, ShortcutSheet, Shortcuts, useShortcuts } from "./shortcuts.tsx";
 import { TextInput } from "./text-input.tsx";
@@ -46,49 +46,8 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const pageOf = (canvas: HTMLElement) => within(canvas.ownerDocument.body);
 
 export const Playground: Story = {};
-export const Pressed: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.keyboard("n");
-    await expect(added).toHaveBeenCalledOnce();
-    // One after the other, and what can follow shows meanwhile.
-    await userEvent.keyboard("g");
-    await expect(await canvas.findByText("Customers")).toBeVisible();
-    await userEvent.keyboard("o");
-    await expect(went).toHaveBeenCalledWith("offers");
-    await expect(canvas.queryByText("Customers")).toBeNull();
-  },
-};
-/** In a field only those with `typing` work. */
-export const Typing: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Notes" });
-    await userEvent.type(field, "ngo?");
-    await expect(field).toHaveValue("ngo?");
-    await expect(added).not.toHaveBeenCalled();
-    await expect(went).not.toHaveBeenCalled();
-    // Which of the two it is goes by the device.
-    await userEvent.keyboard("{Meta>}{Enter}{/Meta}{Control>}{Enter}{/Control}");
-    await expect(saved).toHaveBeenCalledOnce();
-  },
-};
-/** Lists what works here now, a button by its own words. While it is open the others wait. */
-export const Sheet: Story = {
-  play: async ({ canvasElement, userEvent }) => {
-    const page = pageOf(canvasElement);
-    await userEvent.keyboard("?");
-    const sheet = await page.findByRole("dialog", { name: "Keyboard shortcuts" });
-    await expect(within(sheet).getByText("New offer")).toBeVisible();
-    await expect(within(sheet).getByRole("heading", { name: "Go to" })).toBeVisible();
-    await waitFor(() => expect(sheet).toHaveFocus());
-    await userEvent.keyboard("n");
-    await expect(added).not.toHaveBeenCalled();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(sheet).not.toBeInTheDocument());
-  },
-};
 const toast = createToast();
 /** A short message is no question: the keys of the page go on working beside it. */
 export const BesideAToast: Story = {
@@ -98,14 +57,6 @@ export const BesideAToast: Story = {
       <Toaster toast={toast} />
     </Shortcuts>
   ),
-  play: async ({ canvasElement, userEvent }) => {
-    const id = toast.success("Offer sent", { duration: 0 });
-    await expect(await pageOf(canvasElement).findByText("Offer sent")).toBeInTheDocument();
-    await userEvent.keyboard("n");
-    await expect(added).toHaveBeenCalledOnce();
-    toast.close(id);
-    await waitFor(() => expect(pageOf(canvasElement).queryByText("Offer sent")).toBeNull());
-  },
 };
 /** Two apps on one page: a key goes to the one it was pressed in. */
 export const TwoOfThem: Story = {
@@ -121,10 +72,4 @@ export const TwoOfThem: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvas, userEvent }) => {
-    canvas.getByRole("button", { name: "In the second" }).focus();
-    await userEvent.keyboard("n");
-    await expect(added).toHaveBeenCalledOnce();
-    await expect(added).toHaveBeenCalledWith("Second");
-  },
 };

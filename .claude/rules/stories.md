@@ -10,8 +10,7 @@ paths:
 - Titles: `Actions`, `Forms`, `Display`, `Overlays`, `Layout`, then the component. A package of its own has its own group.
 - Every component has its own file and its own entry; several together go in one that says so, such as `Layout/Page`, with `controls: { disable: true }`.
 - First `Playground` with controls, then one for each thing somebody would look for. States that matter (disabled, wrong, busy, empty, open, long text) each have one.
-- What a component does is checked in `play`, by role and name like a person finds it: keys, callbacks, what a screen reader hears.
-- `a11y: { test: "error" }` stays. Never switch a rule off to get a story through.
+- There are no tests: the owner removed them on purpose. Don't add `play`, a test runner or a test step in CI. Try a change in Storybook, whose Accessibility panel shows what axe finds.
 - Examples are made up. No names, prices or data of a customer.
 
 ## Controls
@@ -23,4 +22,4 @@ paths:
 ## The top bar
 
 - **Light and dark** are Storybook's own button, Preview background, which sets `dark` on the page.
-- **Theme** has the named themes: every `packages/theme/themes/<name>.css` is in it by itself, and the tests run the stories tagged `themes` in it. See `theme.md`.
+- **Theme** has the named themes: every `packages/theme/themes/<name>.css` is in it by itself. See `theme.md`.

@@ -12,7 +12,7 @@ export const TableToolbar = ({ children }: { children: ReactNode }) => (
 );
 
 export interface TableFooterProps {
-  /** Stays in sight while a long list scrolls. Off while a `BulkBar` floats there. */
+  /** Stays in sight while a long list scrolls, except while a `BulkBar` floats there. */
   sticky?: boolean;
   children: ReactNode;
 }
@@ -21,7 +21,7 @@ export const TableFooter = ({ sticky = true, children }: TableFooterProps) => (
   <div
     className={cn(
       "flex min-h-10 items-center justify-between gap-4 border-t border-line bg-surface px-5 py-2 @2xl:px-6",
-      sticky && "sticky bottom-0 z-10",
+      sticky && "sticky bottom-0 z-10 in-[body:has([data-bulk-bar])]:static",
     )}
   >
     {children}
@@ -51,6 +51,7 @@ export const BulkBar = ({
   children,
 }: BulkBarProps) => (
   <section
+    data-bulk-bar=""
     aria-label={labels.bar}
     className="sticky bottom-6 z-20 mt-auto flex w-max max-w-[calc(100%-2rem)] animate-fade-in flex-wrap items-center gap-x-2 gap-y-1.5 self-center rounded-xl border border-line bg-surface py-2 ps-4 pe-2 shadow-bar"
   >

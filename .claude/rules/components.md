@@ -61,6 +61,13 @@ paths:
 - `EmptyState` where a list has nothing in it, `PageMessage` in the middle of a page or window, and `ErrorMessage` for what stopped working, which is read out at once.
 - **`ErrorBoundary`** goes around a part, a page or the app. It tells the app (`onError`) and draws again with `retry` or once `resetKey` changes. The library reports nothing itself, and shows details only when the app gives them.
 
+## Said, chosen, scrolled
+
+- **`createToast`** makes the `toast` of an app, which its other code can use too, and one `Toaster` (`toaster.tsx`, so that a page can load it later) shows it. A toast is for what just happened and goes away: what has to stay is in the page.
+- **`FileButton`** and `FileDrop` give the app files and send nothing. What was dropped and doesn't fit `accept` goes to `onRefused`.
+- **`IconButton pressed`** is for on and off. Its label doesn't change with it.
+- **`FloatingScrollbars`** once in an app gives everything that scrolls the bar of `ScrollArea`, so components scroll with plain `overflow`. Its look is in `theme/base/scrollbars.css`.
+
 ## Keys
 
 - **`Shortcuts`** goes around the app once and has the one listener. No component adds a `keydown` to the window. `useShortcuts` is for what the page does, `keyFor("n")` for a button, and `ShortcutSheet` lists what works now by itself.

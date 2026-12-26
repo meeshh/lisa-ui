@@ -1,0 +1,43 @@
+/* `FloatingScrollbars` draws its own, so the browser's, which take room, are off. */
+@media (pointer: fine) {
+  :root[data-floating-scrollbars],
+  :root[data-floating-scrollbars] * {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+[data-scroll-thumb] {
+  position: fixed;
+  z-index: 100;
+  border-radius: 999px;
+  background: var(--soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms;
+  &[data-scroll-thumb="x"] {
+    width: var(--length);
+    height: 6px;
+  }
+  &[data-scroll-thumb="y"] {
+    width: 6px;
+    height: var(--length);
+  }
+  &[data-shown] {
+    opacity: 0.55;
+    pointer-events: auto;
+  }
+  &[data-shown]:is(:hover, :active) {
+    opacity: 0.85;
+  }
+  /* Easier to take hold of than it looks. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}

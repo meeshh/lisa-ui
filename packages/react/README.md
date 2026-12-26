@@ -28,6 +28,19 @@ import { TextInput } from "@lisa-ui/react/text-input";
 <Button variant="primary">Save</Button>
 ```
 
+What floats over the page can go in layers of your own. Set those you need; the others keep their place:
+
+```css
+:root {
+  --layer-drawer: 500;
+  --layer-dialog: 600;
+  --layer-palette: 700;
+  --layer-popup: 750; /* menus, lists and popovers, which open in a dialog too */
+  --layer-toast: 800;
+  --layer-tooltip: 900;
+}
+```
+
 Data, routing and form state stay in the app. A button can be the link of your router: `<Button nativeButton={false} render={<Link to="/offers" />}>`.
 
 The frame of an app is there as well: a menu, the page, and a panel beside it.

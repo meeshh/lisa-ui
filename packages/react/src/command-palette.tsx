@@ -13,10 +13,11 @@ import {
   useState,
 } from "react";
 import { cn } from "./cn.tsx";
+import type { DialogChange } from "./dialog.tsx";
 
 export interface CommandPaletteProps<T> {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (open: boolean, change?: DialogChange) => void;
   /** What it is, for a screen reader; the name of its field as well. */
   title: string;
   placeholder?: string;
@@ -47,6 +48,8 @@ export interface CommandPaletteProps<T> {
   /** Takes the place of what was found, such as a pasted list. */
   instead?: ReactNode;
   footer?: ReactNode;
+  className?: string;
+  backdropClassName?: string;
 }
 
 const STEPS: Record<string, 1 | -1> = { ArrowDown: 1, ArrowUp: -1 };
@@ -139,7 +142,7 @@ function Content<T>({
   footer,
   field,
   ...found
-}: Omit<CommandPaletteProps<T>, "open" | "onOpenChange"> & {
+}: Omit<CommandPaletteProps<T>, "open" | "onOpenChange" | "className" | "backdropClassName"> & {
   field: (input: HTMLInputElement) => () => void;
 }) {
   const id = useId();
@@ -273,16 +276,30 @@ const useFieldAtOnce = (open: boolean) => {
 };
 
 /** One field and everything it finds, without the mouse. The app opens it, usually with ⌘K. */
-export function CommandPalette<T>({ open, onOpenChange, ...props }: CommandPaletteProps<T>) {
+export function CommandPalette<T>({
+  open,
+  onOpenChange,
+  className,
+  backdropClassName,
+  ...props
+}: CommandPaletteProps<T>) {
   const { field, enter, back } = useFieldAtOnce(open);
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-backdrop backdrop-blur-[2px]" />
+        <Dialog.Backdrop
+          className={cn(
+            "fixed inset-0 z-(--layer-palette,40) bg-backdrop backdrop-blur-[2px]",
+            backdropClassName,
+          )}
+        />
         <Dialog.Popup
           initialFocus={field}
           finalFocus={back}
-          className="fixed top-[max(0.75rem,10dvh)] left-1/2 z-50 flex max-h-[80dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-palette outline-none"
+          className={cn(
+            "fixed top-[max(0.75rem,10dvh)] left-1/2 z-(--layer-palette,50) flex max-h-[80dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-palette outline-none",
+            className,
+          )}
         >
           <Content {...props} field={enter} />
         </Dialog.Popup>

@@ -22,6 +22,8 @@ export interface SelectProps
   placeholder?: string;
   /** Only the text and its arrow, for a choice inside something else. */
   bare?: boolean;
+  /** For the list; `className` is the button's. */
+  popupClassName?: string;
 }
 
 const STEP = "flex h-6 w-full items-center justify-center text-soft [&_svg]:size-4";
@@ -40,6 +42,7 @@ export function Select({
   bare = false,
   disabled = false,
   className,
+  popupClassName,
   ...props
 }: SelectProps) {
   const { className: look } = useControl();
@@ -72,9 +75,14 @@ export function Select({
           alignItemWithTrigger={false}
           sideOffset={4}
           collisionPadding={8}
-          className="z-50 outline-none"
+          className="z-(--layer-popup,50) outline-none"
         >
-          <BaseSelect.Popup className="flex max-h-[min(22rem,var(--available-height))] max-w-[min(28rem,calc(100vw-1rem))] min-w-[max(10rem,var(--anchor-width))] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-popup outline-none">
+          <BaseSelect.Popup
+            className={cn(
+              "flex max-h-[min(22rem,var(--available-height))] max-w-[min(28rem,calc(100vw-1rem))] min-w-[max(10rem,var(--anchor-width))] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-popup outline-none",
+              popupClassName,
+            )}
+          >
             <BaseSelect.ScrollUpArrow className={STEP}>
               <ChevronUp aria-hidden />
             </BaseSelect.ScrollUpArrow>

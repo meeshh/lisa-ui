@@ -25,3 +25,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 /** Only the text and its arrow, for a choice inside something else. */
 export const Bare: Story = { args: { bare: true } };
+/** The button by `className`, the list by `popupClassName`. */
+export const OwnLook: Story = {
+  args: { className: "h-7 w-40 rounded-md bg-raised", popupClassName: "rounded-sm border-field" },
+};

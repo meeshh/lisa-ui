@@ -16,7 +16,7 @@ const ICONS = {
 const iconOf = (type: string | undefined) =>
   type && type in ICONS ? ICONS[type as ToastKind] : null;
 
-const List = ({ closeLabel }: { closeLabel: string }) =>
+const List = ({ closeLabel, className }: { closeLabel: string; className?: string | undefined }) =>
   Base.useToastManager().toasts.map((toast) => (
     <Base.Root
       key={toast.id}
@@ -27,6 +27,7 @@ const List = ({ closeLabel }: { closeLabel: string }) =>
         "pointer-events-auto flex w-full items-start gap-2.5 rounded-lg border border-line bg-surface py-2.5 ps-3.5 pe-2 text-ink shadow-popup select-none",
         "translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) transition-[opacity,translate] duration-200 data-swiping:transition-none",
         "data-ending-style:translate-y-3 data-ending-style:opacity-0 data-starting-style:translate-y-3 data-starting-style:opacity-0 data-limited:hidden",
+        className,
       )}
     >
       <Base.Content className="contents">
@@ -56,12 +57,14 @@ export interface ToasterProps {
   limit?: number;
   labels?: { region?: string; close?: string };
   className?: string;
+  /** For each message; `className` is where they stand. */
+  toastClassName?: string;
 }
 /**
  * Where the messages of `toast` show: at the bottom in the middle, over everything. Once in an app.
  * They are read out, wait while somebody points at them or is in them, and F6 goes there.
  */
-export const Toaster = ({ toast, limit = 3, labels, className }: ToasterProps) => {
+export const Toaster = ({ toast, limit = 3, labels, className, toastClassName }: ToasterProps) => {
   const manager = managers.get(toast);
   return (
     <Base.Provider limit={limit} {...(manager && { toastManager: manager })}>
@@ -70,11 +73,11 @@ export const Toaster = ({ toast, limit = 3, labels, className }: ToasterProps) =
           aria-label={labels?.region ?? "Messages"}
           className={cn(
             // Above a bar for what is selected, which is at the bottom too.
-            "pointer-events-none fixed inset-x-0 bottom-6 z-[100] mx-auto flex w-[calc(100vw-2rem)] max-w-96 flex-col-reverse gap-2 outline-none in-[body:has([data-bulk-bar])]:bottom-24",
+            "pointer-events-none fixed inset-x-0 bottom-6 z-(--layer-toast,100) mx-auto flex w-[calc(100vw-2rem)] max-w-96 flex-col-reverse gap-2 outline-none in-[body:has([data-bulk-bar])]:bottom-24",
             className,
           )}
         >
-          <List closeLabel={labels?.close ?? "Close"} />
+          <List closeLabel={labels?.close ?? "Close"} className={toastClassName} />
         </Base.Viewport>
       </Base.Portal>
     </Base.Provider>

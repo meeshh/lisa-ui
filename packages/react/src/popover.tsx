@@ -3,6 +3,9 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "./cn.tsx";
 
+/** Why it opens or closes, as Base UI says it: `reason`, `event`, and `cancel()` to leave it as it is. */
+export type PopoverChange = BasePopover.Root.ChangeEventDetails;
+
 export interface PopoverProps {
   /** The button that opens it. */
   trigger: ReactElement;
@@ -12,6 +15,9 @@ export interface PopoverProps {
   openOnHover?: boolean;
   align?: "start" | "center" | "end";
   side?: "top" | "bottom" | "left" | "right";
+  /** For an app that has to know, or opens it itself. Without them it looks after itself. */
+  open?: boolean;
+  onOpenChange?: (open: boolean, change?: PopoverChange) => void;
   className?: string;
   children: ReactNode;
 }
@@ -24,8 +30,9 @@ export const Popover = ({
   side = "bottom",
   className,
   children,
+  ...root
 }: PopoverProps) => (
-  <BasePopover.Root>
+  <BasePopover.Root {...root}>
     <BasePopover.Trigger openOnHover={openOnHover} delay={120} closeDelay={200} render={trigger} />
     <BasePopover.Portal>
       <BasePopover.Positioner
@@ -33,7 +40,7 @@ export const Popover = ({
         side={side}
         sideOffset={6}
         collisionPadding={8}
-        className="z-50"
+        className="z-(--layer-popup,50)"
       >
         <BasePopover.Popup
           aria-label={label}

@@ -133,6 +133,9 @@ export const Beside: Story = {
     const drawer = await canvas.findByRole("dialog");
     const under = canvas.getByRole("button", { name: "New customer" });
     await expect(under.closest("[inert]")).not.toBeNull();
+    // It takes the keyboard a moment after it opened, which would end the typing beside it.
+    const field = within(drawer).getByRole("textbox", { name: "Company" });
+    await waitFor(() => expect(field).toHaveFocus());
     const message = canvas.getByRole("textbox", { name: "Message" });
     await userEvent.click(message);
     await userEvent.type(message, "Hello{Escape}");

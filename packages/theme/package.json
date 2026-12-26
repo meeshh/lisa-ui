@@ -17,6 +17,7 @@
     "./base.css": "./base.css",
     "./base/*.css": "./base/*.css",
     "./themes/*.css": "./themes/*.css",
+    "./brands/*.css": "./brands/*.css",
     "./palettes/*.css": "./palettes/*.css",
     "./fonts.css": "./fonts.css",
     "./package.json": "./package.json"
@@ -26,6 +27,7 @@
     "base.css",
     "fonts.css",
     "base",
+    "brands",
     "palettes",
     "themes"
   ],

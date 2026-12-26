@@ -1,0 +1,22 @@
+/* Red for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="red"][data-brand][data-brand] {
+  --primary: #b4021a;
+  --primary-fill: #dd3135;
+  --primary-hover: #ce1e28;
+  --on-primary: #ffffff;
+  --secondary: #1956dd;
+  --tertiary: #776001;
+}
+[data-brand="red"][data-brand][data-brand].dark,
+.dark [data-brand="red"][data-brand][data-brand],
+.frame [data-brand="red"][data-brand][data-brand],
+[data-brand="red"][data-brand][data-brand] .frame {
+  --primary: #fb7473;
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--blue-300);
+  --tertiary: var(--yellow-400);
+}

@@ -8,7 +8,7 @@ const badge = variants(
     variants: {
       tone: {
         new: "bg-tertiary text-on-fill",
-        primary: "bg-primary text-on-fill",
+        primary: "bg-primary-fill text-on-primary",
         neutral: "bg-raised text-soft",
       },
     },

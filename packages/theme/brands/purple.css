@@ -1,0 +1,22 @@
+/* Purple for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="purple"][data-brand][data-brand] {
+  --primary: #722be0;
+  --primary-fill: var(--violet-600);
+  --primary-hover: #7129df;
+  --on-primary: #ffffff;
+  --secondary: #b6036d;
+  --tertiary: #776001;
+}
+[data-brand="purple"][data-brand][data-brand].dark,
+.dark [data-brand="purple"][data-brand][data-brand],
+.frame [data-brand="purple"][data-brand][data-brand],
+[data-brand="purple"][data-brand][data-brand] .frame {
+  --primary: #a98efd;
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--pink-300);
+  --tertiary: var(--yellow-400);
+}

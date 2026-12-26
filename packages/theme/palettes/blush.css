@@ -1,0 +1,14 @@
+/* Greys with pink in them, from blush to nearly black. Only a theme uses it; components use its tokens. */
+:root {
+  --blush-50: #fef7fb;
+  --blush-100: #fdeff7;
+  --blush-200: #fce7f3;
+  --blush-300: #f0d3e4;
+  --blush-400: #ad9bab;
+  --blush-500: #7e6d7c;
+  --blush-600: #5e4e5c;
+  --blush-700: #493a47;
+  --blush-800: #30222f;
+  --blush-900: #20131f;
+  --blush-950: #130712;
+}

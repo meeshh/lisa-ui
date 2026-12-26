@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FlaskConical } from "lucide-react";
+import { expect } from "storybook/test";
 import { Badge } from "./badge.tsx";
 import { Button } from "./button.tsx";
+import { CountBadge } from "./count-badge.tsx";
 import { IconChip } from "./icon-chip.tsx";
 import { Panel } from "./panel.tsx";
 
@@ -74,4 +76,35 @@ export const Colours: Story = {
       </div>
     </div>
   ),
+};
+
+const BRANDS = [
+  ...["blue", "royal", "teal", "emerald", "green"],
+  ...["yellow", "orange", "red", "rose", "purple"],
+];
+/** With `data-brand`, on the greys of the theme. The buttons are brighter than what is read. */
+export const Brands: Story = {
+  render: () => (
+    <div className="grid gap-3 @xl:grid-cols-2">
+      {BRANDS.map((brand) => (
+        <section key={brand} data-brand={brand} aria-label={brand}>
+          <Panel>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="primary">Save {brand}</Button>
+              <CountBadge tone="primary" count={3} label="3 of them" />
+              <span className="text-primary">Primary</span>
+              <span className="text-secondary">Secondary</span>
+              <span className="text-tertiary">Tertiary</span>
+            </div>
+          </Panel>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const colours = canvas
+      .getAllByRole("button")
+      .map((button) => getComputedStyle(button).backgroundColor);
+    await expect(new Set(colours).size).toBe(BRANDS.length);
+  },
 };

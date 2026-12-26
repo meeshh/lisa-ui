@@ -1,0 +1,59 @@
+/* Rose on cream. */
+@import "../palettes/cream.css";
+@import "../palettes/bright.css";
+
+:root[data-theme="rose"] {
+  color-scheme: light;
+  --frame: var(--cream-950);
+  --canvas: var(--cream-50);
+  --surface: #ffffff;
+  --raised: var(--cream-200);
+  --ink: var(--cream-800);
+  --soft: var(--cream-600);
+  --line: var(--cream-300);
+  --field: var(--cream-500);
+  --primary: #ba0339;
+  --primary-fill: #df274e;
+  --primary-hover: #d00d43;
+  --on-primary: #ffffff;
+  --secondary: #7a37ea;
+  --tertiary: #7b6303;
+  --success: #03744f;
+  --warning: #a84900;
+  --danger: #c60d21;
+  --on-fill: #ffffff;
+  --accent-green: #069844;
+  --accent-orange: #d86000;
+  --accent-blue: #397ff3;
+  --accent-pink: #e54193;
+  --shade: rgb(15 23 42 / 0.16);
+}
+:root[data-theme="rose"].dark,
+:root[data-theme="rose"] .frame {
+  color-scheme: dark;
+  --canvas: var(--cream-950);
+  --surface: var(--cream-900);
+  --raised: var(--cream-800);
+  --ink: var(--cream-50);
+  --soft: var(--cream-400);
+  --line: var(--cream-800);
+  --field: var(--cream-500);
+  --primary: var(--rose-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--violet-400);
+  --tertiary: var(--yellow-400);
+  --success: var(--emerald-400);
+  --warning: var(--orange-300);
+  --danger: var(--red-400);
+  --on-fill: var(--cream-950);
+  --accent-green: var(--green-400);
+  --accent-orange: var(--orange-500);
+  --accent-blue: var(--blue-400);
+  --accent-pink: var(--pink-300);
+  --shade: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="rose"].dark {
+  --frame: var(--cream-950);
+}

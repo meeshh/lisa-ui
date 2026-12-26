@@ -1,0 +1,59 @@
+/* Royal blue on white and blue greys. */
+@import "../palettes/slate.css";
+@import "../palettes/bright.css";
+
+:root[data-theme="royal"] {
+  color-scheme: light;
+  --frame: var(--slate-950);
+  --canvas: var(--slate-100);
+  --surface: #ffffff;
+  --raised: var(--slate-200);
+  --ink: var(--slate-800);
+  --soft: var(--slate-600);
+  --line: var(--slate-200);
+  --field: var(--slate-500);
+  --primary: #1450d7;
+  --primary-fill: var(--blue-600);
+  --primary-hover: #1956dd;
+  --on-primary: #ffffff;
+  --secondary: #7732e6;
+  --tertiary: #776001;
+  --success: #056f4c;
+  --warning: #a14500;
+  --danger: #be021d;
+  --on-fill: #ffffff;
+  --accent-green: #049341;
+  --accent-orange: #d15d04;
+  --accent-blue: #357cef;
+  --accent-pink: #e03c8f;
+  --shade: rgb(15 23 42 / 0.16);
+}
+:root[data-theme="royal"].dark,
+:root[data-theme="royal"] .frame {
+  color-scheme: dark;
+  --canvas: var(--slate-950);
+  --surface: var(--slate-900);
+  --raised: var(--slate-800);
+  --ink: var(--slate-50);
+  --soft: var(--slate-400);
+  --line: var(--slate-800);
+  --field: var(--slate-500);
+  --primary: var(--blue-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--violet-400);
+  --tertiary: var(--yellow-400);
+  --success: var(--emerald-400);
+  --warning: var(--orange-300);
+  --danger: var(--red-400);
+  --on-fill: var(--slate-950);
+  --accent-green: var(--green-400);
+  --accent-orange: var(--orange-500);
+  --accent-blue: var(--blue-400);
+  --accent-pink: var(--pink-300);
+  --shade: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="royal"].dark {
+  --frame: var(--slate-950);
+}

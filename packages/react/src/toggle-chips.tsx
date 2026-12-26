@@ -48,7 +48,7 @@ export const ToggleChips = ({ options, onValueChange, className, ...props }: Tog
             value={value}
             disabled={disabled}
             // Room for the tick on both sides, so that the word stays where it is.
-            className="group/chip relative h-7 rounded-full border border-field bg-surface px-6 whitespace-nowrap transition-colors hover:bg-raised data-disabled:opacity-45 data-pressed:border-primary data-pressed:bg-primary data-pressed:text-on-fill data-pressed:hover:bg-primary/90 pointer-coarse:h-10 forced-colors:data-pressed:border-[Highlight]"
+            className="group/chip relative h-7 rounded-full border border-field bg-surface px-6 whitespace-nowrap transition-colors hover:bg-raised data-disabled:opacity-45 data-pressed:border-primary data-pressed:bg-primary-fill data-pressed:text-on-primary data-pressed:hover:bg-primary-hover pointer-coarse:h-10 forced-colors:data-pressed:border-[Highlight]"
           >
             <Check
               aria-hidden

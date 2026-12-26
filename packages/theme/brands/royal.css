@@ -1,0 +1,22 @@
+/* Royal for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="royal"][data-brand][data-brand] {
+  --primary: #1450d7;
+  --primary-fill: var(--blue-600);
+  --primary-hover: #1956dd;
+  --on-primary: #ffffff;
+  --secondary: #7732e6;
+  --tertiary: #776001;
+}
+[data-brand="royal"][data-brand][data-brand].dark,
+.dark [data-brand="royal"][data-brand][data-brand],
+.frame [data-brand="royal"][data-brand][data-brand],
+[data-brand="royal"][data-brand][data-brand] .frame {
+  --primary: var(--blue-400);
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--violet-400);
+  --tertiary: var(--yellow-400);
+}

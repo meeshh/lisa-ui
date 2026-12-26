@@ -1,0 +1,22 @@
+/* Blue for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="blue"][data-brand][data-brand] {
+  --primary: #0b57c7;
+  --primary-fill: #2b71e4;
+  --primary-hover: #1e64d6;
+  --on-primary: #ffffff;
+  --secondary: #006e65;
+  --tertiary: #776001;
+}
+[data-brand="blue"][data-brand][data-brand].dark,
+.dark [data-brand="blue"][data-brand][data-brand],
+.frame [data-brand="blue"][data-brand][data-brand],
+[data-brand="blue"][data-brand][data-brand] .frame {
+  --primary: #66a0fe;
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--teal-400);
+  --tertiary: var(--yellow-400);
+}

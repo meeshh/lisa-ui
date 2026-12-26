@@ -1,0 +1,22 @@
+/* Orange for what can be acted on, with the greys of any theme. The name is there three times to win over the theme. */
+@import "../palettes/bright.css";
+
+[data-brand="orange"][data-brand][data-brand] {
+  --primary: #9a4200;
+  --primary-fill: var(--orange-500);
+  --primary-hover: #e86805;
+  --on-primary: #030712;
+  --secondary: #1956dd;
+  --tertiary: #776001;
+}
+[data-brand="orange"][data-brand][data-brand].dark,
+.dark [data-brand="orange"][data-brand][data-brand],
+.frame [data-brand="orange"][data-brand][data-brand],
+[data-brand="orange"][data-brand][data-brand] .frame {
+  --primary: #fc761b;
+  --primary-fill: initial;
+  --primary-hover: initial;
+  --on-primary: initial;
+  --secondary: var(--blue-400);
+  --tertiary: var(--yellow-400);
+}

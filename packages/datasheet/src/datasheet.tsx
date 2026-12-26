@@ -195,6 +195,7 @@ export const DataSheet = ({
   selected,
   onSelectedChange,
   onRemove,
+  canRemove,
   labels,
   className,
   children,
@@ -214,7 +215,7 @@ export const DataSheet = ({
   useHatch(table);
   const tools = useRowTools(
     table,
-    { rows, onMove, canMove, selected, onSelectedChange, onRemove },
+    { rows, onMove, canMove, selected, onSelectedChange, onRemove, canRemove },
     words,
     setSaid,
   );
@@ -259,7 +260,7 @@ export const DataSheet = ({
       <Tools value={tools}>
         <div className="@container/sheet relative">
           <div
-            className={cn("overflow-auto overscroll-x-contain", className)}
+            className={cn("overflow-auto overscroll-x-contain", INDENT, className)}
             // What the keyboard reaches doesn't stay behind the pinned ones.
             style={{ scrollPaddingInline: `${placed.start}px ${placed.end}px` }}
           >
@@ -330,7 +331,7 @@ export const DataSheet = ({
                           column.numeric && "text-end",
                           column.centered && "text-center",
                           !column.pinned && "relative",
-                          "first:rounded-ss-(--corner-top,0px) last:rounded-se-(--corner-top,0px) outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--raised))] focus-visible:text-ink focus-visible:inset-ring-1 focus-visible:inset-ring-primary",
+                          "first:rounded-ss-(--corner-top,0px) last:rounded-se-(--corner-top,0px) outline-none focus-visible:bg-[color-mix(in_oklab,var(--primary)_12%,var(--raised))] focus-visible:text-ink focus-visible:inset-ring-1 focus-visible:inset-ring-primary",
                         )}
                         style={placeOf(column)}
                       >
@@ -383,8 +384,8 @@ export const DataSheet = ({
 export type SheetEdge = 1 | 2 | 3 | "green" | "orange" | "blue" | "pink";
 const EDGES: Record<SheetEdge, string> = {
   1: "var(--primary)",
-  2: "color-mix(in oklch, var(--primary) 60%, var(--surface))",
-  3: "color-mix(in oklch, var(--primary) 32%, var(--surface))",
+  2: "color-mix(in oklab, var(--primary) 60%, var(--surface))",
+  3: "color-mix(in oklab, var(--primary) 32%, var(--surface))",
   green: "var(--accent-green)",
   orange: "var(--accent-orange)",
   blue: "var(--accent-blue)",
@@ -393,7 +394,7 @@ const EDGES: Record<SheetEdge, string> = {
 const edgeStyle = (edge: string) => ({ borderInlineStart: `3px solid ${edge}` });
 // Under the header that stays in place when the keyboard moves up.
 const ROW =
-  "scroll-mt-20 outline-none focus-visible:bg-[color-mix(in_oklch,var(--primary)_12%,var(--surface))]";
+  "scroll-mt-20 outline-none focus-visible:bg-[color-mix(in_oklab,var(--primary)_12%,var(--surface))]";
 
 interface RowBase extends Omit<ComponentProps<"tr">, "onToggle"> {
   /** Names it where cells are pasted or Enter ends. */
@@ -477,8 +478,8 @@ export const SheetRow = ({ heading = false, selected, option, ...all }: SheetRow
         className={cn(
           "group/row",
           heading ? "bg-raised" : "bg-surface",
-          on && "bg-[color-mix(in_oklch,var(--primary)_9%,var(--surface))]",
-          into && "bg-[color-mix(in_oklch,var(--primary)_16%,var(--surface))]",
+          on && "bg-[color-mix(in_oklab,var(--primary)_9%,var(--surface))]",
+          into && "bg-[color-mix(in_oklab,var(--primary)_16%,var(--surface))]",
           moving && "[&>td>*]:opacity-40",
           ROW,
           className,
@@ -632,7 +633,7 @@ export const SheetCell = ({
       {main ? (
         <span
           className="flex min-w-0 items-start"
-          style={{ paddingInlineStart: 6 + row.level * INDENT }}
+          style={{ paddingInlineStart: `calc(6px + ${row.level} * var(--indent))` }}
         >
           <Before row={row} toggleLabel={toggleLabel} />
           <span

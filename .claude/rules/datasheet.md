@@ -11,7 +11,8 @@ paths:
 - `columns` says how wide each is, which is `main` and which are `pinned`. The app leaves out columns where there is little room. `widths` holds only what somebody changed.
 - It is a `table` with `role="treegrid"`: the row has the keyboard, one stop for Tab. Arrows go through rows, open and close them and go out to what a row is in. Keys only work while the row itself has the keyboard, not something in it (`internal/keys.ts`).
 - What the mouse can do, the keyboard can: from the first row up into the header, where Shift and an arrow change the width and Enter gives back the usual one. It is said aloud.
-- An `edge` shows what belongs together. The level says it as well, so it is never by colour alone.
+- An `edge` shows what belongs together. The level says it as well, so it is never by colour alone. A tint on a surface is mixed in `oklab`: in `oklch` a grey turns the colour into another one.
+- How far a level stands in is `--indent`, less where the sheet is narrow. Dragging reads the same one.
 - Offsets and lines go by start and end. What spans the whole width stays in sight with `100cqw`.
 
 ## Typing
@@ -29,7 +30,7 @@ paths:
 ## Moving
 
 - `rows.tsx` has what a move means, as pure functions on a list: `moveRows`, `stepMove`, `removeRows`, `selectRows`. What a row is in follows from its place and `level`. They give back the same list when nothing changes, so that there is no empty step to undo.
-- The sheet gets all `rows`, also hidden ones, and says `onMove`; the app changes its list. `canMove` is for what the app doesn't want, and then the nearest level that it does want counts.
+- The sheet gets all `rows`, also hidden ones, and says `onMove`; the app changes its list. `canMove` is for what the app doesn't want, and then the nearest level that it does want counts. `canRemove` does the same for deleting.
 - **A row never leaves what it is in by accident.** Dragged straight down it keeps its level, and only sideways it goes in or out. Alt with up and down stays among its neighbours, Alt with an arrow to the side goes in or out.
 - **Options** (`choice`, `chosen`): exactly one is chosen, whatever was moved or deleted (`keepChoices`). What leaves is a plain row, and if it was the chosen one, the first that stayed takes over. What comes in is one more option and never takes over.
 - Whatever dragging does, the menu of the grip and the keys do too, and each move is said aloud with where the row is now. The keyboard stays on the row.

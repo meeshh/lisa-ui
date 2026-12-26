@@ -82,6 +82,7 @@ export const NumberField = (props: NumberFieldProps) => {
         {...{ column, toggleLabel }}
         numeric
         quiet={Boolean(props.locked)}
+        className={props.className}
         start={value === null ? null : places.first}
         end={value === null ? null : places.last}
       >

@@ -232,6 +232,8 @@ const Quote = () => {
           selected={selected}
           onSelectedChange={setSelected}
           onRemove={remove}
+          // Every quote needs its delivery.
+          canRemove={(ids) => !ids.includes("delivery")}
           onUndo={undo}
           onRedo={redo}
           className="max-h-[70vh]"
@@ -324,6 +326,18 @@ export const MovingByKeyboard: Story = {
       "lighting -lamp kitchen -worktop --oak* --steel --stone -sink tap delivery",
     );
     await expect(canvas.getByRole("status")).toHaveTextContent("Lighting can't go there");
+  },
+};
+
+/** What has to stay isn't deleted, and that is said. */
+export const HasToStay: Story = {
+  play: async ({ canvas, userEvent }) => {
+    rowOf(canvas, "delivery").focus();
+    await userEvent.keyboard("{Delete}");
+    await expect(order(canvas)).toBe(START);
+    await expect(canvas.getByRole("status")).toHaveTextContent("Delivery can't be deleted");
+    await userEvent.keyboard("{ArrowUp}{Delete}");
+    await expect(order(canvas)).toBe(START.replace(" -lamp", ""));
   },
 };
 

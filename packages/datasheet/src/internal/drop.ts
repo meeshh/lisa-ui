@@ -1,7 +1,9 @@
 import { type LevelRow, moveRows, parentOf, type RowMove } from "../rows.tsx";
 
-/** How much further a row stands in for each level. */
-export const INDENT = 18;
+/** How much further a row stands in for each level: less where there is little room. */
+export const INDENT = "[--indent:10px] @xl/sheet:[--indent:18px]";
+export const indentOf = (sheet: Element) =>
+  Number.parseFloat(getComputedStyle(sheet).getPropertyValue("--indent")) || 18;
 
 /** Where a row is on the screen, with what belongs to it, such as its details. */
 export interface Band {

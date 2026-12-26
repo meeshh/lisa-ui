@@ -1,4 +1,5 @@
 import { Tooltip } from "@base-ui/react/tooltip";
+import { cn } from "@lisa-ui/react/cn";
 import { CircleAlert } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { SheetCell } from "../datasheet.tsx";
@@ -98,11 +99,14 @@ export const ReadCell = ({
   end,
   quiet,
   numeric = false,
+  className,
   children,
 }: FrameProps & {
   /** Usually typed in, and locked now. */
   quiet: boolean;
   numeric?: boolean;
+  /** Of the text, as that of a cell somebody can type in is. */
+  className?: string | undefined;
 }) => (
   <SheetCell
     column={column}
@@ -115,7 +119,9 @@ export const ReadCell = ({
   >
     <span className="flex items-start gap-2 px-2.5 py-2">
       <span className="flex h-[1lh] items-center gap-2 empty:hidden">{start}</span>
-      <span className={`min-w-0 flex-1 ${numeric ? "truncate text-end" : "break-words"}`}>
+      <span
+        className={cn("min-w-0 flex-1", numeric ? "truncate text-end" : "break-words", className)}
+      >
         {children}
       </span>
       <span className="flex h-[1lh] items-center gap-2 empty:hidden">{end}</span>

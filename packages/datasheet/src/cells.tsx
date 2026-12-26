@@ -42,7 +42,7 @@ export const TextCell = ({
   };
   if (locked || !onValueChange)
     return (
-      <ReadCell {...places} quiet={locked}>
+      <ReadCell {...places} quiet={locked} className={className}>
         <bdi>{value}</bdi>
       </ReadCell>
     );

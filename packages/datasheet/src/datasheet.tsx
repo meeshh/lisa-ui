@@ -195,6 +195,7 @@ export const DataSheet = ({
   selected,
   onSelectedChange,
   onRemove,
+  canRemove,
   labels,
   className,
   children,
@@ -214,7 +215,7 @@ export const DataSheet = ({
   useHatch(table);
   const tools = useRowTools(
     table,
-    { rows, onMove, canMove, selected, onSelectedChange, onRemove },
+    { rows, onMove, canMove, selected, onSelectedChange, onRemove, canRemove },
     words,
     setSaid,
   );
@@ -259,7 +260,7 @@ export const DataSheet = ({
       <Tools value={tools}>
         <div className="@container/sheet relative">
           <div
-            className={cn("overflow-auto overscroll-x-contain", className)}
+            className={cn("overflow-auto overscroll-x-contain", INDENT, className)}
             // What the keyboard reaches doesn't stay behind the pinned ones.
             style={{ scrollPaddingInline: `${placed.start}px ${placed.end}px` }}
           >
@@ -632,7 +633,7 @@ export const SheetCell = ({
       {main ? (
         <span
           className="flex min-w-0 items-start"
-          style={{ paddingInlineStart: 6 + row.level * INDENT }}
+          style={{ paddingInlineStart: `calc(6px + ${row.level} * var(--indent))` }}
         >
           <Before row={row} toggleLabel={toggleLabel} />
           <span

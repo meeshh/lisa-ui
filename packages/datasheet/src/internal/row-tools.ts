@@ -11,7 +11,7 @@ import {
   topsOf,
   withInside,
 } from "../rows.tsx";
-import { type Band, dropsAt, type Grab, INDENT, type Landing, landingOf } from "./drop.ts";
+import { type Band, dropsAt, type Grab, indentOf, type Landing, landingOf } from "./drop.ts";
 import { ROW } from "./typing.ts";
 
 export const ROW_LABELS = {
@@ -24,6 +24,7 @@ export const ROW_LABELS = {
   stuck: (what: string) => `${what} can't go there`,
   cancelled: (what: string) => `${what} stays where it was`,
   removed: (what: string) => `${what} deleted`,
+  kept: (what: string) => `${what} can't be deleted`,
   rows: (count: number) => (count === 1 ? "1 row" : `${count} rows`),
   selected: (count: number) => (count ? `${count} selected` : "Nothing selected"),
   selectAll: "Select all rows",
@@ -47,6 +48,8 @@ export interface RowToolsOptions {
   onSelectedChange?: ((selected: ReadonlySet<string>) => void) | undefined;
   /** Delete on a row, or on the selected ones. `removeRows` does it to a list. */
   onRemove?: ((rows: readonly string[]) => void) | undefined;
+  /** Whether these rows may be deleted now. Otherwise all of them can. */
+  canRemove?: ((rows: readonly string[]) => boolean) | undefined;
 }
 export interface Drag {
   moving: ReadonlySet<string>;
@@ -132,9 +135,10 @@ const useDrag = (
     const box = sheet?.parentElement?.getBoundingClientRect();
     if (!sheet || !box) return;
     const rtl = getComputedStyle(sheet).direction === "rtl";
+    const indent = indentOf(sheet);
     const { canMove } = latest.current.options;
     const bands = bandsOf(sheet);
-    const across = ((now.at.x - now.from.x) * (rtl ? -1 : 1)) / INDENT;
+    const across = ((now.at.x - now.from.x) * (rtl ? -1 : 1)) / indent;
     now.landing =
       dropsAt(now.grab, bands, now.at.y, Math.round(across))
         .filter((one) => canMove?.(one) ?? true)
@@ -150,7 +154,7 @@ const useDrag = (
     const { landing } = now;
     const next: Drag["landing"] = landing && {
       top: Math.min(box.bottom, Math.max(head, landing.y)) - box.top,
-      start: side + 14 + landing.level * INDENT,
+      start: side + 14 + landing.level * indent,
       into: landing.into,
     };
     setDrag((was) =>
@@ -236,7 +240,8 @@ export const useRowTools = (
   words: Words,
   say: (text: string) => void,
 ) => {
-  const { rows = EMPTY, onMove, canMove, selected = NONE, onSelectedChange, onRemove } = options;
+  const { rows = EMPTY, onMove, canMove, selected = NONE, onSelectedChange } = options;
+  const { onRemove, canRemove } = options;
   /** The row the keyboard goes back to once the rows are where they belong. */
   const next = useRef<string | null>(null);
   /** Where a selection of several in a row began. */
@@ -312,6 +317,7 @@ export const useRowTools = (
   };
   const remove = (id: string) => {
     const ids = meant(id);
+    if (!(canRemove?.(ids) ?? true)) return say(words.kept(called(ids)));
     const gone = withInside(rows, ids);
     const seen = table.current ? rowsOf(table.current).map((row) => row.dataset.rowId ?? "") : [];
     const from = seen.indexOf(id);

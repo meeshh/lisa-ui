@@ -28,6 +28,11 @@ paths:
 - `Choice` in `internal/choice.tsx` has the words beside a small control, and gives it its name and explanation.
 - What Base UI moves with arrows or the pointer goes in `Directed` (`internal/direction.tsx`), or it goes the wrong way from right to left.
 
+## Settings and order
+
+- `SettingRow` is a Base UI `Field`: the control in it has its name and explanation from the row, so it gets no `label` or `aria-label` of its own. It works at once; what waits to be saved is a form with `FormControl`s.
+- `SortableList` gives back all items in their new order, and the app keeps it. Whatever dragging does, the menu of the grip and Alt with an arrow do too, and each move is read aloud. The keyboard stays on the grip.
+
 ## What a page says
 
 - `Notice` stays in the page. It is only read aloud with `live`, for one that comes up while somebody is at work.

@@ -107,4 +107,22 @@ export const Playground: Story = {
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
   },
 };
+/** Whoever types right after the keys that open it loses no letter. */
+export const TypedAtOnce: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = pageOf(canvasElement);
+    const button = canvas.getByRole("button", { name: "Find" });
+    button.focus();
+    // Without waiting for a frame, as the next key may come before it.
+    button.click();
+    await Promise.resolve();
+    const field = page.getByRole("combobox", { name: "Find anything" });
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard("offer");
+    await expect(field).toHaveValue("offer");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
 export const NothingFound: Story = { args: { open: true, query: "xyz" } };

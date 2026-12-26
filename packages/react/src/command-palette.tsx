@@ -5,6 +5,7 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -138,7 +139,7 @@ function Content<T>({
   field,
   ...found
 }: Omit<CommandPaletteProps<T>, "open" | "onOpenChange"> & {
-  field: React.RefObject<HTMLInputElement | null>;
+  field: (input: HTMLInputElement) => () => void;
 }) {
   const id = useId();
   const [{ at, about }, setAt] = useState({ at: 0, about: query });
@@ -232,18 +233,42 @@ function Content<T>({
   );
 }
 
+/**
+ * The dialog waits a frame before it moves the focus, and whoever types right after ⌘K would lose
+ * the first letters. So the field takes it as soon as it is there, and remembers where it was.
+ */
+const useFieldAtOnce = () => {
+  const field = useRef<HTMLInputElement>(null);
+  const before = useRef<Element | null>(null);
+  const enter = useCallback((input: HTMLInputElement) => {
+    field.current = input;
+    const at = document.activeElement;
+    if (at !== input) before.current = at;
+    input.focus({ preventScroll: true });
+    return () => {
+      field.current = null;
+    };
+  }, []);
+  const back = () => {
+    const at = before.current;
+    return at instanceof HTMLElement && at !== document.body && at.isConnected ? at : true;
+  };
+  return { field, enter, back };
+};
+
 /** One field and everything it finds, without the mouse. The app opens it, usually with ⌘K. */
 export function CommandPalette<T>({ open, onOpenChange, ...props }: CommandPaletteProps<T>) {
-  const field = useRef<HTMLInputElement>(null);
+  const { field, enter, back } = useFieldAtOnce();
   return (
     <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-backdrop backdrop-blur-[2px]" />
         <Dialog.Popup
           initialFocus={field}
+          finalFocus={back}
           className="fixed top-[max(0.75rem,10dvh)] left-1/2 z-50 flex max-h-[80dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-palette outline-none"
         >
-          <Content {...props} field={field} />
+          <Content {...props} field={enter} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -235,17 +236,32 @@ function Content<T>({
 
 /**
  * The dialog waits a frame before it moves the focus, and whoever types right after ⌘K would lose
- * the first letters. So the field takes it as soon as it is there, and remembers where it was.
+ * the first letters. So the field takes it as soon as it is there, and remembers where it was. A menu
+ * that opened the palette gives the focus back to its button only after that: nothing behind an open
+ * palette keeps it.
  */
-const useFieldAtOnce = () => {
+const useFieldAtOnce = (open: boolean) => {
   const field = useRef<HTMLInputElement>(null);
   const before = useRef<Element | null>(null);
+  const isOpen = useRef(open);
+  useLayoutEffect(() => {
+    isOpen.current = open;
+  });
   const enter = useCallback((input: HTMLInputElement) => {
     field.current = input;
     const at = document.activeElement;
     if (at !== input) before.current = at;
     input.focus({ preventScroll: true });
+    const palette = input.closest("[role=dialog]");
+    const keep = ({ target }: FocusEvent) => {
+      if (!isOpen.current || !(target instanceof Element) || palette?.contains(target)) return;
+      if (!target.closest("[aria-hidden=true]")) return;
+      before.current = target;
+      input.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", keep);
     return () => {
+      document.removeEventListener("focusin", keep);
       field.current = null;
     };
   }, []);
@@ -258,7 +274,7 @@ const useFieldAtOnce = () => {
 
 /** One field and everything it finds, without the mouse. The app opens it, usually with ⌘K. */
 export function CommandPalette<T>({ open, onOpenChange, ...props }: CommandPaletteProps<T>) {
-  const { field, enter, back } = useFieldAtOnce();
+  const { field, enter, back } = useFieldAtOnce(open);
   return (
     <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <Dialog.Portal>

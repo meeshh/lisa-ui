@@ -1,11 +1,12 @@
 import { closeness } from "@lisa-ui/utils/search";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Plus, Users } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
 import { Button } from "./button.tsx";
 import { CommandPalette, type CommandPaletteProps, PaletteFilters } from "./command-palette.tsx";
 import { Kbd } from "./kbd.tsx";
+import { Menu, MenuItem } from "./menu.tsx";
 
 const COMMANDS = [
   { name: "New offer", group: "Do", icon: Plus },
@@ -117,6 +118,51 @@ export const TypedAtOnce: Story = {
     button.click();
     await Promise.resolve();
     const field = page.getByRole("combobox", { name: "Find anything" });
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard("offer");
+    await expect(field).toHaveValue("offer");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+const InMenu = (props: CommandPaletteProps<Command>) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const next = useRef(false);
+  return (
+    <>
+      <Menu
+        trigger={<Button>More</Button>}
+        onOpenChange={(isOpen) => {
+          if (isOpen || !next.current) return;
+          next.current = false;
+          requestAnimationFrame(() => setOpen(true));
+        }}
+      >
+        <MenuItem
+          onClick={() => {
+            next.current = true;
+          }}
+        >
+          Find something
+        </MenuItem>
+      </Menu>
+      <Palette {...{ ...props, open, query }} onOpenChange={setOpen} onQueryChange={setQuery} />
+    </>
+  );
+};
+/** A menu that closes gives the focus back to its button, but not while the palette is open. */
+export const FromAMenu: Story = {
+  render: InMenu,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = pageOf(canvasElement);
+    const button = canvas.getByRole("button", { name: "More" });
+    await userEvent.click(button);
+    await userEvent.click(await page.findByRole("menuitem", { name: "Find something" }));
+    const field = await page.findByRole("combobox", { name: "Find anything" });
+    await waitFor(() => expect(page.queryByRole("menu")).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await expect(field).toHaveFocus();
     await userEvent.keyboard("offer");
     await expect(field).toHaveValue("offer");

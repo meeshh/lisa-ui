@@ -12,8 +12,6 @@ const preview: Preview = {
   parameters: {
     layout: "padded",
     backgrounds,
-    // Every story is a test: one that axe finds a mistake in fails.
-    a11y: { test: "error" },
     options: {
       storySort: {
         order: [

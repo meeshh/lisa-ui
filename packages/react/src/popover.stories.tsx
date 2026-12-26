@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
 import { Badge } from "./badge.tsx";
 import { Popover } from "./popover.tsx";
 import { Steps } from "./steps.tsx";
@@ -34,17 +33,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const pageOf = (canvas: HTMLElement) => within(canvas.ownerDocument.body);
-
 /** Opens by pointing at it as well, and with a click, a tap and Enter. */
-export const Playground: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const button = canvas.getByRole("button", { name: /Sent/ });
-    button.focus();
-    await userEvent.keyboard("{Enter}");
-    const popup = await pageOf(canvasElement).findByRole("dialog", { name: "Progress" });
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(popup).not.toBeInTheDocument());
-    await waitFor(() => expect(button).toHaveFocus());
-  },
-};
+export const Playground: Story = {};

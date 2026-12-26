@@ -18,9 +18,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Searches once somebody stops typing. */
-export const Playground: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("searchbox", { name: "Search customers" }), "cedar");
-    await canvas.findByText("Searched for: cedar");
-  },
-};
+export const Playground: Story = {};

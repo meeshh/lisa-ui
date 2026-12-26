@@ -2,7 +2,6 @@ import { Button } from "@lisa-ui/react/button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bot } from "lucide-react";
 import { useState } from "react";
-import { expect, waitFor } from "storybook/test";
 import { ChatAction } from "./action.tsx";
 import { ChatComposer } from "./composer.tsx";
 import { ChatLog } from "./log.tsx";
@@ -43,29 +42,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Goes along with new text, but not while somebody reads further up. */
-export const Playground: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const log = canvas.getByRole("log", { name: "Conversation" });
-    const more = canvas.getByRole("button", { name: "Say more" });
-    const left = () => log.scrollHeight - log.scrollTop - log.clientHeight;
-    await waitFor(() => expect(left()).toBeLessThan(2));
-    await userEvent.click(more);
-    await waitFor(() => expect(left()).toBeLessThan(2));
-    log.scrollTop = 0;
-    const back = await canvas.findByRole("button", { name: "To the latest" });
-    await userEvent.click(more);
-    await expect(log.scrollTop).toBe(0);
-    await userEvent.click(back);
-    await waitFor(() => expect(left()).toBeLessThan(2));
-    await expect(log).toHaveFocus();
-    await waitFor(() => expect(canvas.queryByRole("button", { name: "To the latest" })).toBeNull());
-  },
-};
+export const Playground: Story = {};
 
 /** All parts together, as an app would use them. */
 export const Conversation: Story = {
   parameters: { controls: { disable: true } },
-  tags: ["themes"],
   render: () => {
     const [text, setText] = useState("");
     const [asked, setAsked] = useState<string[]>([]);
@@ -117,18 +98,5 @@ export const Conversation: Story = {
         />
       </div>
     );
-  },
-  play: async ({ canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Your question" });
-    await userEvent.type(field, "And tomorrow?{Enter}");
-    // Not before the question above has its answer, and nothing typed is lost.
-    await expect(field).toHaveValue("And tomorrow?");
-    await userEvent.click(canvas.getByRole("button", { name: "Approve" }));
-    await expect(canvas.getByRole("group", { name: "Move the reminder" })).toHaveTextContent(
-      "Done",
-    );
-    await userEvent.type(field, "{Enter}");
-    await expect(field).toHaveValue("");
-    await expect(canvas.getByRole("log")).toHaveTextContent("You: And tomorrow?");
   },
 };

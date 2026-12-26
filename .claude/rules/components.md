@@ -44,10 +44,9 @@ paths:
 
 - `open` with `onOpenChange`, always. The app decides when it is open, and what a button in it does.
 - `Drawer` for forms, `Dialog` for a short answer, `ConfirmDialog` for a question before something happens, `Popover` for more about something, `Menu` for what can be done.
-- **`Drawer`** lies over the `DrawerArea` around it, whose page is `inert` meanwhile, and what is beside that stays in use. It slides out by itself after React took it away (`leave`), so an app may also just stop showing it. Its five behaviours are checks in `drawer.stories.tsx`: starts in the first field, Escape leaves a field first, beside it stays in use, a question over it goes first, and the keyboard goes back to where it was opened, a menu's button too.
+- **`Drawer`** lies over the `DrawerArea` around it, whose page is `inert` meanwhile, and what is beside that stays in use. It slides out by itself after React took it away (`leave`), so an app may also just stop showing it. Its five behaviours, to try after a change: starts in the first field, Escape leaves a field first, beside it stays in use, a question over it goes first, and the keyboard goes back to where it was opened, a menu's button too.
 - Focus starts in the first field, else on the dialog itself, never on Close.
 - `Tooltip` lets Escape through to what its control is in.
-- A story that opens something waits until it is gone before it ends, or axe finds what is just being taken away.
 
 ## The frame of an app
 

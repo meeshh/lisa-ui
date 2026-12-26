@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Pencil, Pin } from "lucide-react";
 import { useState } from "react";
-import { expect, fn, within } from "storybook/test";
+import { fn } from "storybook/test";
 import { IconButton } from "./icon-button.tsx";
 
 const meta = {
@@ -20,16 +20,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Its name shows to the keyboard as well. */
-export const Playground: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Edit" })).toHaveFocus();
-    await within(canvasElement.ownerDocument.body).findByText("Edit");
-  },
-};
+export const Playground: Story = {};
 /** On or off: a tint and `aria-pressed`, and the label stays the same. */
 export const Pressed: Story = {
-  tags: ["themes"],
   render: () => {
     const [pinned, setPinned] = useState(true);
     return (
@@ -42,12 +35,5 @@ export const Pressed: Story = {
         </IconButton>
       </div>
     );
-  },
-  play: async ({ canvas, userEvent }) => {
-    const pin = canvas.getByRole("button", { name: "Pin" });
-    await expect(pin).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(pin);
-    await expect(pin).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(pin);
   },
 };

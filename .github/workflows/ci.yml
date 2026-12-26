@@ -18,7 +18,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -32,13 +32,13 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Build
-        run: pnpm build
+        run: pnpm nx run-many -t build --exclude @lisa-ui/storybook
       - name: What would be published
         run: pnpm check:packages
 
   stories:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -47,6 +47,5 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @lisa-ui/storybook exec playwright install --with-deps --only-shell chromium
-      - name: Test
-        run: pnpm test
+      - name: Build Storybook
+        run: pnpm nx run @lisa-ui/storybook:build

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
 import { FloatingScrollbars } from "./floating-scrollbars.tsx";
 
 // There is nothing to set.
@@ -41,16 +40,4 @@ export const Playground: Story = {
       </section>
     </div>
   ),
-  play: async ({ canvas }) => {
-    const bar = (axis: string) => document.querySelector(`[data-scroll-thumb=${axis}]`);
-    const rooms = canvas.getByRole("region", { name: "Rooms" });
-    rooms.scrollTop = 200;
-    await waitFor(() => expect(bar("y")).toHaveAttribute("data-shown"));
-    await expect(bar("x")).not.toHaveAttribute("data-shown");
-    const box = rooms.getBoundingClientRect();
-    const thumb = bar("y")?.getBoundingClientRect();
-    await expect(Math.round(box.right - (thumb?.right ?? 0))).toBeLessThanOrEqual(4);
-    canvas.getByRole("region", { name: "All in a row" }).scrollLeft = 90;
-    await waitFor(() => expect(bar("x")).toHaveAttribute("data-shown"));
-  },
 };

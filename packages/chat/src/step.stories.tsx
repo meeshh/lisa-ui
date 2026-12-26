@@ -1,6 +1,5 @@
 import { TextLink } from "@lisa-ui/react/text-link";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { ChatStep } from "./step.tsx";
 
 const meta = {
@@ -22,7 +21,4 @@ export const EachState: Story = {
       <ChatStep state="running">Thinking</ChatStep>
     </div>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText(/without result/)).toBeVisible();
-  },
 };

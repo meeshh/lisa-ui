@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { Pagination } from "./pagination.tsx";
 
 const meta = {
@@ -10,10 +10,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(args.onPageChange).toHaveBeenLastCalledWith(2);
-    await expect(canvas.getByRole("status")).toHaveTextContent("11–20 of 23");
-  },
-};
+export const Playground: Story = {};

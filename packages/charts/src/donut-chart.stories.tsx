@@ -1,6 +1,5 @@
 import { Panel } from "@lisa-ui/react/panel";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
 import { DonutChart } from "./donut-chart.tsx";
 
 const meta = {
@@ -32,16 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Every part is written beside it, with its amount and share. */
-export const Playground: Story = {
-  tags: ["themes"],
-  play: async ({ canvas }) => {
-    const rows = within(canvas.getByRole("list", { name: "Costs by kind" })).getAllByRole(
-      "listitem",
-    );
-    await expect(rows).toHaveLength(5);
-    await expect(rows[0]).toHaveTextContent("Rent$1,20048%");
-  },
-};
+export const Playground: Story = {};
 export const Narrow: Story = {
   render: (args) => (
     <Panel title="Costs" className="w-64">

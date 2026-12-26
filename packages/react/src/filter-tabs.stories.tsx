@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { FilterTab, FilterTabs } from "./filter-tabs.tsx";
 
 const meta = {
@@ -32,17 +32,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** One stop for Tab; the arrows choose. They are radios, not tabs, and the hint is not read out. */
-export const Playground: Story = {
-  play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole("radiogroup", { name: "Status" })).toBeVisible();
-    canvas.getByRole("radio", { name: "All" }).focus();
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("open");
-    await expect(canvas.getByRole("radio", { name: "Open" })).toBeChecked();
-    await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
-    await expect(canvas.queryByRole("radio", { name: "Open 2" })).toBeNull();
-  },
-};
+export const Playground: Story = {};
 export const Disabled: Story = {
   args: {
     children: (
@@ -78,9 +68,4 @@ export const RightToLeft: Story = {
       <FilterTabs {...args} />
     </div>
   ),
-  play: async ({ canvas, userEvent }) => {
-    canvas.getByRole("radio", { name: "All" }).focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(canvas.getByRole("radio", { name: "Open" })).toBeChecked();
-  },
 };

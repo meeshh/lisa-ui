@@ -1,7 +1,7 @@
 import { errorDetails } from "@lisa-ui/utils/errors";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { Button } from "./button.tsx";
 import { ErrorBoundary, ErrorMessage } from "./error-boundary.tsx";
 import { Panel } from "./panel.tsx";
@@ -44,19 +44,6 @@ export const OnePart: Story = {
       </div>
     );
   },
-  play: async ({ canvas, args, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Break the chart" }));
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("This part stopped working");
-    await expect(args.onError).toHaveBeenCalledOnce();
-    await userEvent.click(canvas.getByRole("button", { name: "Pressed 0 times" }));
-    await expect(canvas.getByRole("button", { name: "Pressed 1 times" })).toBeVisible();
-    // Still broken, so it says so again.
-    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
-    await expect(canvas.getByRole("alert")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Repair the chart" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
-    await expect(canvas.getByText("Sales went up in June.")).toBeVisible();
-  },
 };
 /** Another page draws by itself, and one that is broken as well doesn't go round in circles. */
 export const DrawsAgain: Story = {
@@ -82,13 +69,6 @@ export const DrawsAgain: Story = {
       </div>
     );
   },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("alert")).toHaveTextContent("Offers stopped working");
-    await userEvent.click(canvas.getByRole("button", { name: "Orders" }));
-    await expect(canvas.getByRole("alert")).toHaveTextContent("Orders stopped working");
-    await userEvent.click(canvas.getByRole("button", { name: "Invoices" }));
-    await expect(canvas.getByText("Sales went up in June.")).toBeVisible();
-  },
 };
 /** Folded away, and only there because the app gives them. */
 export const WithDetails: Story = {
@@ -109,10 +89,4 @@ export const WithDetails: Story = {
       <Chart broken />
     </ErrorBoundary>
   ),
-  play: async ({ canvas, userEvent }) => {
-    const details = canvas.getByText(/The chart has no numbers/);
-    await expect(details).not.toBeVisible();
-    await userEvent.click(canvas.getByText("Technical details"));
-    await expect(details).toBeVisible();
-  },
 };

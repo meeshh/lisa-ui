@@ -58,7 +58,6 @@ import { TextInput } from "@lisa-ui/react/text-input";
 
 ```sh
 pnpm install
-pnpm --filter @lisa-ui/storybook exec playwright install --only-shell chromium # once, for the tests
 pnpm dev   # Storybook on http://localhost:6006
 ```
 

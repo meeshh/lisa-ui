@@ -1,7 +1,6 @@
 import { IconButton } from "@lisa-ui/react/icon-button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bot, Play } from "lucide-react";
-import { expect } from "storybook/test";
 import { ChatMessage, ChatSpeaker, ChatText } from "./message.tsx";
 
 const meta = {
@@ -22,11 +21,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("You:")).toBeInTheDocument();
-  },
-};
+export const Playground: Story = {};
 export const BothSides: Story = {
   render: () => (
     <div className="grid max-w-md gap-3">

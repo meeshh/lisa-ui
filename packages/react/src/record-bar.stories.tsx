@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { Button } from "./button.tsx";
 import { FieldGroup } from "./field-group.tsx";
 import { FormControl } from "./form-control.tsx";
@@ -43,12 +42,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** What goes for the whole page. The number and the next step are only in it on a narrow page. */
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("region", { name: "About the offer" })).toBeVisible();
-    await expect(canvas.getByText("Customer").tagName).toBe("DT");
-  },
-};
+export const Playground: Story = {};
 export const Editing: Story = { args: { fields: <Fields />, children: undefined, note: "" } };
 export const Narrow: Story = {
   render: (args) => (

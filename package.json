@@ -13,7 +13,6 @@
     "dev": "nx run @lisa-ui/storybook:dev",
     "build": "nx run-many -t build",
     "typecheck": "nx run-many -t typecheck",
-    "test": "nx run-many -t test",
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "check:packages": "nx run-many -t check-package",

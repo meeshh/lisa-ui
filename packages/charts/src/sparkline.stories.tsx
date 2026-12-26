@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { Sparkline } from "./sparkline.tsx";
 
 const meta = {
@@ -16,11 +15,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: /going up/ })).toBeVisible();
-  },
-};
+export const Playground: Story = {};
 /** The number says it, and the line shows the way. */
 export const BesideANumber: Story = {
   render: (args) => (

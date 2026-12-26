@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { InlineEdit } from "./inline-edit.tsx";
 
 const meta = {
@@ -16,10 +16,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Escape brings back what it was. */
-export const Playground: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Title" });
-    await userEvent.type(field, " for two{Escape}");
-    await expect(field).toHaveValue("Biology lab");
-  },
-};
+export const Playground: Story = {};

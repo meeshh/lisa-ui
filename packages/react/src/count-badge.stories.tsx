@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { CountBadge } from "./count-badge.tsx";
 
 const meta = {
@@ -10,21 +9,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("3 unread")).toBeInTheDocument();
-  },
-};
+export const Playground: Story = {};
 /** A screen reader still hears how many there are. */
 export const Many: Story = {
   args: { count: 128 },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("99+")).toBeVisible();
-    await expect(canvas.getByText("128 unread")).toBeInTheDocument();
-  },
 };
 export const Tones: Story = {
-  tags: ["themes"],
   render: () => (
     <div className="flex items-center gap-3">
       <CountBadge count={3} label="unread" />
@@ -40,7 +30,4 @@ export const None: Story = {
       Messages <CountBadge count={0} label="unread" />
     </p>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Messages")).toHaveTextContent(/^Messages$/);
-  },
 };

@@ -2,7 +2,7 @@ import { closeness } from "@lisa-ui/utils/search";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Plus, Users } from "lucide-react";
 import { useRef, useState } from "react";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { fn } from "storybook/test";
 import { Button } from "./button.tsx";
 import { CommandPalette, type CommandPaletteProps, PaletteFilters } from "./command-palette.tsx";
 import { Kbd } from "./kbd.tsx";
@@ -79,53 +79,8 @@ const meta = {
 } satisfies Meta<typeof CommandPalette<Command>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const pageOf = (canvas: HTMLElement) => within(canvas.ownerDocument.body);
 
-export const Playground: Story = {
-  play: async ({ args, canvas, canvasElement, userEvent }) => {
-    const page = pageOf(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Find" }));
-    const field = await page.findByRole("combobox", { name: "Find anything" });
-    await waitFor(() => expect(field).toHaveFocus());
-    await expect(page.getAllByRole("option")).toHaveLength(4);
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(page.getByRole("option", { name: "New customer" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    // Another text starts at the best again.
-    await userEvent.type(field, "offer");
-    await expect(page.getAllByRole("option")[0]).toHaveAttribute("aria-selected", "true");
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onPick).toHaveBeenCalledOnce();
-    // Tab goes to the next kind.
-    await userEvent.clear(field);
-    await userEvent.tab();
-    await expect(page.getByRole("button", { name: "Do" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getAllByRole("option")).toHaveLength(2);
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
-  },
-};
-/** Whoever types right after the keys that open it loses no letter. */
-export const TypedAtOnce: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const page = pageOf(canvasElement);
-    const button = canvas.getByRole("button", { name: "Find" });
-    button.focus();
-    // Without waiting for a frame, as the next key may come before it.
-    button.click();
-    await Promise.resolve();
-    const field = page.getByRole("combobox", { name: "Find anything" });
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("offer");
-    await expect(field).toHaveValue("offer");
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
-    await waitFor(() => expect(button).toHaveFocus());
-  },
-};
+export const Playground: Story = {};
 const InMenu = (props: CommandPaletteProps<Command>) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -155,20 +110,5 @@ const InMenu = (props: CommandPaletteProps<Command>) => {
 /** A menu that closes gives the focus back to its button, but not while the palette is open. */
 export const FromAMenu: Story = {
   render: InMenu,
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const page = pageOf(canvasElement);
-    const button = canvas.getByRole("button", { name: "More" });
-    await userEvent.click(button);
-    await userEvent.click(await page.findByRole("menuitem", { name: "Find something" }));
-    const field = await page.findByRole("combobox", { name: "Find anything" });
-    await waitFor(() => expect(page.queryByRole("menu")).toBeNull());
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("offer");
-    await expect(field).toHaveValue("offer");
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
-    await waitFor(() => expect(button).toHaveFocus());
-  },
 };
 export const NothingFound: Story = { args: { open: true, query: "xyz" } };

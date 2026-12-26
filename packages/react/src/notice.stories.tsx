@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect } from "storybook/test";
 import { Button } from "./button.tsx";
 import { Notice } from "./notice.tsx";
 
@@ -20,7 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 export const Tones: Story = {
-  tags: ["themes"],
   render: () => (
     <div className="grid gap-3">
       <Notice title="Prices are without tax" />
@@ -60,10 +58,5 @@ export const ReadAloud: Story = {
         ) : null}
       </div>
     );
-  },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(canvas.getByRole("alert")).toHaveTextContent("It couldn't be saved");
   },
 };

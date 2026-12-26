@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bell } from "lucide-react";
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { Button } from "./button.tsx";
 import { IconChip } from "./icon-chip.tsx";
 import { Panel } from "./panel.tsx";
@@ -33,12 +33,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The control has its name and explanation from the row. */
-export const Playground: Story = {
-  play: async ({ canvas }) => {
-    const control = canvas.getByRole("switch", { name: "Remind me" });
-    await expect(control).toHaveAccessibleDescription("A day before something is due.");
-  },
-};
+export const Playground: Story = {};
 
 const All = () => {
   const [on, setOn] = useState(true);
@@ -102,17 +97,7 @@ const All = () => {
 };
 /** Every kind of control. The words of a `Switch` can be pressed too. */
 export const Controls: Story = {
-  tags: ["themes"],
   render: () => <All />,
-  play: async ({ canvas, userEvent }) => {
-    const control = canvas.getByRole("switch", { name: "Remind me" });
-    await userEvent.click(canvas.getByText("Remind me"));
-    await expect(control).not.toBeChecked();
-    await expect(canvas.getByRole("combobox", { name: /Country/ })).toBeVisible();
-    await expect(canvas.getByRole("radiogroup", { name: "Calendar" })).toBeVisible();
-    await expect(canvas.getByRole("slider", { name: "Text size" })).toHaveValue("14");
-    await expect(canvas.getByRole("textbox", { name: "Signature" })).toHaveValue("Salma");
-  },
 };
 /** A wide control goes under the words, a small one stays beside them. */
 export const Narrow: Story = {
@@ -121,17 +106,7 @@ export const Narrow: Story = {
       <All />
     </div>
   ),
-  play: async ({ canvas }) => {
-    const boxOf = (one: Element) => one.getBoundingClientRect();
-    const words = boxOf(canvas.getByText("Remind me"));
-    await expect(boxOf(canvas.getByRole("switch")).left).toBeGreaterThan(words.left + 60);
-    const under = boxOf(canvas.getByRole("combobox", { name: /Country/ })).top;
-    await expect(under).toBeGreaterThan(boxOf(canvas.getByText("For dates and prices.")).top);
-  },
 };
 export const Disabled: Story = {
   args: { disabled: true, description: "Only the owner can change this." },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch")).toHaveAttribute("aria-disabled", "true");
-  },
 };

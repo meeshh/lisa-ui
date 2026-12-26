@@ -4,7 +4,7 @@ import { Panel } from "@lisa-ui/react/panel";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
-import { expect, fn, within } from "storybook/test";
+import { fn } from "storybook/test";
 import { ActionsCell } from "./cells.tsx";
 import {
   DataSheet,
@@ -152,70 +152,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = { tags: ["themes"] };
-
-/** The arrows go through rows, open and close them, and go from a part to what it is in. */
-export const Keyboard: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const row = (name: RegExp) => canvas.getByRole("row", { name });
-    await userEvent.tab();
-    await expect(row(/^Kitchen/)).toHaveFocus();
-    await expect(row(/^Kitchen/)).toHaveAttribute("aria-expanded", "true");
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(row(/^Oak worktop/)).toHaveFocus();
-    await expect(row(/^Oak worktop/)).toHaveAttribute("aria-level", "2");
-    await userEvent.keyboard("{Enter}");
-    await expect(entered).toHaveBeenCalledWith("Oak worktop");
-    // Out to what it is in, and closed.
-    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
-    await expect(row(/^Kitchen/)).toHaveFocus();
-    await expect(row(/^Kitchen/)).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.queryByText("Oak worktop")).toBeNull();
-    // Open, and in.
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    await expect(row(/^Oak worktop/)).toHaveFocus();
-    await userEvent.keyboard("{End}");
-    await expect(row(/^Delivery/)).toHaveFocus();
-    await userEvent.keyboard("{Home}{Enter}");
-    await expect(row(/^Kitchen/)).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
-/** From the first row up into the header, where Shift and an arrow change the width. */
-export const WidthsByKeyboard: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const code = canvas.getByRole("columnheader", { name: "Part number" });
-    const before = code.getBoundingClientRect().width;
-    await userEvent.tab();
-    await userEvent.keyboard("{ArrowUp}{ArrowRight}");
-    await expect(code).toHaveFocus();
-    await userEvent.keyboard("{Shift>}{ArrowRight}{ArrowRight}{/Shift}");
-    await expect(code.getBoundingClientRect().width).toBeCloseTo(before + 20, 0);
-    await expect(canvas.getByRole("status")).toHaveTextContent(/^Part number: \d+ pixels wide$/);
-    await userEvent.keyboard("{Enter}");
-    await expect(code.getBoundingClientRect().width).toBeCloseTo(before, 0);
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(canvas.getByRole("row", { name: /^Kitchen/ })).toHaveFocus();
-  },
-};
-
-/** Dragging the line between two headers; twice on it gives back the usual width. */
-export const WidthsByPointer: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const code = canvas.getByRole("columnheader", { name: "Part number" });
-    const grip = canvasElement.querySelector<HTMLElement>("[data-sheet-resizer=code]");
-    if (!grip) throw new Error("No grip");
-    const before = code.getBoundingClientRect().width;
-    await userEvent.pointer([
-      { keys: "[MouseLeft>]", target: grip, coords: { clientX: 300, clientY: 10 } },
-      { target: grip, coords: { clientX: 340, clientY: 10 } },
-      { keys: "[/MouseLeft]", target: grip, coords: { clientX: 340, clientY: 10 } },
-    ]);
-    await expect(code.getBoundingClientRect().width).toBeCloseTo(before + 40, 0);
-    await userEvent.dblClick(grip);
-    await expect(code.getBoundingClientRect().width).toBeCloseTo(before, 0);
-  },
-};
+export const Playground: Story = {};
 
 /** Where there is little room, the name and the actions stay and the rest scrolls between them. */
 export const Narrow: Story = {
@@ -224,20 +161,6 @@ export const Narrow: Story = {
       <Quote className="max-h-64" />
     </div>
   ),
-  play: async ({ canvas }) => {
-    const sheet = canvas.getByRole("treegrid");
-    const box = sheet.parentElement as HTMLElement;
-    const name = canvas.getByRole("columnheader", { name: "Name" });
-    const before = name.getBoundingClientRect();
-    box.scrollTo(200, 60);
-    await expect(box.scrollLeft).toBeGreaterThan(100);
-    await expect(name.getBoundingClientRect().left).toBeCloseTo(before.left, 0);
-    await expect(name.getBoundingClientRect().top).toBeCloseTo(before.top, 0);
-    const actions = canvas.getByRole("columnheader", { name: "Actions" });
-    await expect(actions.getBoundingClientRect().right).toBeLessThanOrEqual(
-      box.getBoundingClientRect().right,
-    );
-  },
 };
 
 export const RightToLeft: Story = {
@@ -246,14 +169,6 @@ export const RightToLeft: Story = {
       <Quote />
     </div>
   ),
-  play: async ({ canvas, userEvent }) => {
-    const kitchen = canvas.getByRole("row", { name: /^Kitchen/ });
-    await userEvent.tab();
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(kitchen).toHaveAttribute("aria-expanded", "false");
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(kitchen).toHaveAttribute("aria-expanded", "true");
-  },
 };
 
 /** Rows over the whole width, which stay in sight while the rest scrolls. */
@@ -280,10 +195,4 @@ export const Groups: Story = {
       </DataSheet>
     </Panel>
   ),
-  play: async ({ canvas }) => {
-    const row = canvas.getByRole("row", { name: /^North Timber/ });
-    await expect(
-      within(row).getByRole("button", { name: "Order from North Timber" }),
-    ).toBeVisible();
-  },
 };

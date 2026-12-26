@@ -63,7 +63,7 @@ paths:
 
 ## Said, chosen, scrolled
 
-- **`createToast`** makes the `toast` of an app, which its other code can use too, and one `Toaster` shows it. A toast is for what just happened and goes away: what has to stay is in the page.
+- **`createToast`** makes the `toast` of an app, which its other code can use too, and one `Toaster` (`toaster.tsx`, so that a page can load it later) shows it. A toast is for what just happened and goes away: what has to stay is in the page.
 - **`FileButton`** and `FileDrop` give the app files and send nothing. What was dropped and doesn't fit `accept` goes to `onRefused`.
 - **`IconButton pressed`** is for on and off. Its label doesn't change with it.
 - **`FloatingScrollbars`** once in an app gives everything that scrolls the bar of `ScrollArea`, so components scroll with plain `overflow`. Its look is in `theme/base/scrollbars.css`.

@@ -194,7 +194,7 @@ const Offers = () => {
           ) : (
             <EmptyState title="Nothing matches" />
           )}
-          <TableFooter sticky={!selected.size}>
+          <TableFooter>
             <KeyHints />
             <Pagination
               page={page}

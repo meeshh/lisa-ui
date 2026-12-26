@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { Button } from "./button.tsx";
-import { createToast, Toaster, type ToasterProps } from "./toast.tsx";
+import { createToast } from "./toast.tsx";
+import { Toaster, type ToasterProps } from "./toaster.tsx";
 
 const toast = createToast();
 const onUndo = fn();

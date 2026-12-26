@@ -33,7 +33,8 @@ export interface Shortcut {
 export type ListedShortcut = Pick<Shortcut, "keys" | "name" | "group">;
 
 const WAIT = 1500;
-const OPEN = "[role=dialog],[role=alertdialog],[role=menu]";
+/** A toast has the role of a dialog as well, and the page goes on beside it. */
+const OPEN = ":is([role=dialog],[role=alertdialog]):not([data-toast]),[role=menu]";
 const AREA = "[data-shortcuts]";
 const ONLY_MODIFIERS = ["Shift", "Control", "Alt", "Meta"];
 

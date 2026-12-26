@@ -4,6 +4,8 @@ import { expect, fn, waitFor, within } from "storybook/test";
 import { Button } from "./button.tsx";
 import { keyFor, ShortcutHint, ShortcutSheet, Shortcuts, useShortcuts } from "./shortcuts.tsx";
 import { TextInput } from "./text-input.tsx";
+import { createToast } from "./toast.tsx";
+import { Toaster } from "./toaster.tsx";
 
 const went = fn();
 const added = fn();
@@ -85,6 +87,24 @@ export const Sheet: Story = {
     await expect(added).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(sheet).not.toBeInTheDocument());
+  },
+};
+const toast = createToast();
+/** A short message is no question: the keys of the page go on working beside it. */
+export const BesideAToast: Story = {
+  render: () => (
+    <Shortcuts>
+      <Page />
+      <Toaster toast={toast} />
+    </Shortcuts>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const id = toast.success("Offer sent", { duration: 0 });
+    await expect(await pageOf(canvasElement).findByText("Offer sent")).toBeInTheDocument();
+    await userEvent.keyboard("n");
+    await expect(added).toHaveBeenCalledOnce();
+    toast.close(id);
+    await waitFor(() => expect(pageOf(canvasElement).queryByText("Offer sent")).toBeNull());
   },
 };
 /** Two apps on one page: a key goes to the one it was pressed in. */

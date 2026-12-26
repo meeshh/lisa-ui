@@ -28,6 +28,12 @@ paths:
 - `Choice` in `internal/choice.tsx` has the words beside a small control, and gives it its name and explanation.
 - What Base UI moves with arrows or the pointer goes in `Directed` (`internal/direction.tsx`), or it goes the wrong way from right to left.
 
+## What a page says
+
+- `Notice` stays in the page. It is only read aloud with `live`, for one that comes up while somebody is at work.
+- `ProgressBar` is how much is done, `Steps` which named step it is at, and `DistributionBar` only a picture. `Skeleton` holds a place and isn't read aloud: a `Spinner` or `aria-busy` says it.
+- `Disclosure` is for what most people don't need.
+
 ## What opens
 
 - `open` with `onOpenChange`, always. The app decides when it is open, and what a button in it does.

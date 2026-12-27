@@ -10,7 +10,14 @@ export interface ChatMessageProps {
   writing?: boolean;
   /** Beside it, such as a button that says it aloud. */
   actions?: ReactNode;
+  /** The face of who wrote it, such as an `Avatar` or a button with one, on the side it stands on. */
+  avatar?: ReactNode;
+  /** Under it, small: when it was written. */
+  time?: ReactNode;
+  /** Of the bubble, such as a colour for who wrote it. */
   className?: string;
+  /** Of the whole, with the face and the time. */
+  rowClassName?: string;
   /** Text of a person keeps its lines. What is formatted goes in a `ChatText`. */
   children: ReactNode;
 }
@@ -19,34 +26,47 @@ export const ChatMessage = ({
   author,
   writing = false,
   actions,
+  avatar,
+  time,
   className,
+  rowClassName,
   children,
 }: ChatMessageProps) => {
   const mine = from === "me";
+  const face = avatar ? <div className="shrink-0">{avatar}</div> : null;
   return (
     <div
       aria-busy={writing || undefined}
-      className={cn("flex min-w-0 items-end gap-1", mine && "mt-2 justify-end first:mt-0")}
+      className={cn("flex min-w-0 items-start gap-2", mine && "mt-2 first:mt-0", rowClassName)}
     >
-      <div
-        className={cn(
-          "min-w-0 rounded-xl border px-3 py-2 break-words",
-          mine
-            ? "max-w-[85%] rounded-ee-sm border-primary/30 bg-primary/25"
-            : "max-w-full rounded-ss-sm border-line bg-surface",
-          className,
-        )}
-      >
-        <span className="sr-only">{author}: </span>
-        {typeof children === "string" ? (
-          <p dir="auto" className="whitespace-pre-wrap">
-            {children}
-          </p>
-        ) : (
-          children
-        )}
+      {mine ? null : face}
+      <div className="grid min-w-0 flex-1 gap-1">
+        <div className={cn("flex min-w-0 items-end gap-1", mine && "justify-end")}>
+          <div
+            className={cn(
+              "min-w-0 rounded-xl border px-3 py-2 break-words",
+              mine
+                ? "max-w-[85%] rounded-ee-sm border-primary/30 bg-primary/25"
+                : "max-w-full rounded-ss-sm border-line bg-surface",
+              className,
+            )}
+          >
+            <span className="sr-only">{author}: </span>
+            {typeof children === "string" ? (
+              <p dir="auto" className="whitespace-pre-wrap">
+                {children}
+              </p>
+            ) : (
+              children
+            )}
+          </div>
+          {actions}
+        </div>
+        {time ? (
+          <div className={cn("px-1 text-[0.85em] text-soft", mine && "text-end")}>{time}</div>
+        ) : null}
       </div>
-      {actions}
+      {mine ? face : null}
     </div>
   );
 };

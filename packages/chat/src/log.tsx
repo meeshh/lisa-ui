@@ -11,6 +11,8 @@ export interface ChatLogProps {
   latestLabel?: string;
   /** Of the whole: how high it is. In a column it takes the room there is. */
   className?: string;
+  /** Of what is in it, such as the room between messages. */
+  contentClassName?: string;
   /** Messages, steps and actions, the oldest first. */
   children: ReactNode;
 }
@@ -26,11 +28,14 @@ export const ChatLog = ({
   "aria-label": label = "Conversation",
   latestLabel = "To the latest",
   className,
+  contentClassName,
   children,
 }: ChatLogProps) => {
   const box = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const following = useRef(true);
+  /** Where it was last: only going up from there means that somebody reads further up. */
+  const top = useRef(0);
   const [away, setAway] = useState(false);
   const toEnd = () => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
@@ -40,7 +45,9 @@ export const ChatLog = ({
     const inside = content.current;
     if (!area || !inside) return;
     const follow = () => {
-      if (following.current) area.scrollTop = area.scrollHeight;
+      if (!following.current) return;
+      area.scrollTop = area.scrollHeight;
+      top.current = area.scrollTop;
     };
     follow();
     // Text that is still being written, a picture that loads, a panel that changes its width.
@@ -59,12 +66,15 @@ export const ChatLog = ({
         tabIndex={0}
         onScroll={({ currentTarget: area }) => {
           const near = area.scrollHeight - area.scrollTop - area.clientHeight < NEAR;
-          following.current = near;
-          setAway(!near);
+          // New text may have come in since it went to the end, so being far from it isn't enough.
+          if (near) following.current = true;
+          else if (area.scrollTop < top.current - 1) following.current = false;
+          top.current = area.scrollTop;
+          setAway(!following.current);
         }}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto focus-visible:-outline-offset-2"
       >
-        <div ref={content} className="grid grid-cols-1 gap-3 p-4">
+        <div ref={content} className={cn("grid grid-cols-1 gap-3 p-4", contentClassName)}>
           {children}
         </div>
       </div>

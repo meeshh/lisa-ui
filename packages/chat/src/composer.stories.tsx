@@ -15,6 +15,7 @@ const meta = {
     working: false,
     busy: false,
     blocked: false,
+    sendable: false,
     onValueChange: fn(),
     onSend: fn(),
     onStop: fn(),
@@ -37,7 +38,7 @@ export const Blocked: Story = {
   args: { blocked: true, placeholder: "Answer above first", value: "And then?" },
 };
 export const WithMoreButtons: Story = {
-  args: { value: "What does this say?" },
+  args: { sendable: true },
   render: (args) => (
     <div className="max-w-md">
       <ChatComposer

@@ -21,6 +21,8 @@ export interface ChatComposerProps
   busy?: boolean;
   /** Nothing can be sent now, such as while a question waits for its answer. */
   blocked?: boolean;
+  /** Can be sent without text, such as when a picture goes along. */
+  sendable?: boolean;
   /** Over the field: what goes along, such as a file. */
   attached?: ReactNode;
   /** `IconButton`s before the field, such as one that adds a file. */
@@ -43,6 +45,7 @@ export const ChatComposer = ({
   onStop,
   busy = false,
   blocked = false,
+  sendable = false,
   attached,
   start,
   end,
@@ -52,7 +55,7 @@ export const ChatComposer = ({
   ...props
 }: ChatComposerProps) => {
   const words = { ...LABELS, ...labels };
-  const ready = Boolean(value.trim()) && !working && !busy && !blocked;
+  const ready = (sendable || Boolean(value.trim())) && !working && !busy && !blocked;
   const send = () => {
     if (ready) onSend();
   };

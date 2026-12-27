@@ -1,3 +1,4 @@
+import { Avatar } from "@lisa-ui/react/avatar";
 import { IconButton } from "@lisa-ui/react/icon-button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bot, Play } from "lucide-react";
@@ -42,6 +43,38 @@ export const BothSides: Story = {
       </ChatMessage>
       <ChatMessage from="me" author="You">
         شكرا جزيلا
+      </ChatMessage>
+    </div>
+  ),
+};
+/** With faces and the time. A face may be a button, and each speaker can have a colour. */
+export const WithFaces: Story = {
+  render: () => (
+    <div className="grid max-w-md gap-3">
+      <ChatMessage from="me" author="You" avatar={<Avatar name="Kim Berg" />} time="09:41">
+        Is the garden ready for the weekend?
+      </ChatMessage>
+      <ChatMessage
+        from="them"
+        author="Robin"
+        avatar={
+          <button type="button" aria-label="About Robin" className="block rounded-full">
+            <Avatar name="Robin" className="bg-accent-green/15 text-accent-green" />
+          </button>
+        }
+        time="09:42"
+        className="border-accent-green/30 bg-accent-green/10"
+      >
+        Nearly. The fence still needs paint.
+      </ChatMessage>
+      <ChatMessage
+        from="them"
+        author="Alex"
+        avatar={<Avatar name="Alex" className="bg-accent-orange/15 text-accent-orange" />}
+        time="09:42"
+        className="border-accent-orange/30 bg-accent-orange/10"
+      >
+        It stays dry until Sunday, so there is time.
       </ChatMessage>
     </div>
   ),

@@ -18,9 +18,9 @@
     "@lisa-ui/theme": "workspace:^",
     "@lisa-ui/react": "workspace:^",
     "@lisa-ui/utils": "workspace:^",
-    "@storybook/addon-a11y": "^11.1.0",
-    "@storybook/addon-docs": "^11.1.0",
-    "@storybook/react-vite": "^11.1.0",
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -29,7 +29,7 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "^11.1.0",
+    "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6"
   }
